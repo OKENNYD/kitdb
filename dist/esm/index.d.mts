@@ -1553,7 +1553,7 @@ declare const SchemaTypes: {
     readonly Number: NumberConstructor;
     readonly Boolean: BooleanConstructor;
     readonly Date: DateConstructor;
-    readonly Buffer: BufferConstructor;
+    readonly Buffer: any;
     readonly BigInt: BigIntConstructor;
     readonly Array: ArrayConstructor;
     readonly Object: ObjectConstructor;
@@ -1721,7 +1721,7 @@ declare class Schema<TDoc extends Record<string, unknown> = Record<string, unkno
         readonly Number: NumberConstructor;
         readonly Boolean: BooleanConstructor;
         readonly Date: DateConstructor;
-        readonly Buffer: BufferConstructor;
+        readonly Buffer: any;
         readonly BigInt: BigIntConstructor;
         readonly Array: ArrayConstructor;
         readonly Object: ObjectConstructor;
@@ -2576,7 +2576,7 @@ declare const Types: {
     Number: NumberConstructor;
     Boolean: BooleanConstructor;
     Date: DateConstructor;
-    Buffer: BufferConstructor;
+    Buffer: any;
     BigInt: BigIntConstructor;
     Array: ArrayConstructor;
     Object: ObjectConstructor;
@@ -2593,7 +2593,7 @@ declare const kitdb: {
         Number: NumberConstructor;
         Boolean: BooleanConstructor;
         Date: DateConstructor;
-        Buffer: BufferConstructor;
+        Buffer: any;
         BigInt: BigIntConstructor;
         Array: ArrayConstructor;
         Object: ObjectConstructor;
@@ -2605,7 +2605,7 @@ declare const kitdb: {
         readonly Number: NumberConstructor;
         readonly Boolean: BooleanConstructor;
         readonly Date: DateConstructor;
-        readonly Buffer: BufferConstructor;
+        readonly Buffer: any;
         readonly BigInt: BigIntConstructor;
         readonly Array: ArrayConstructor;
         readonly Object: ObjectConstructor;
@@ -2677,4 +2677,5 @@ declare const kitdb: {
     };
 };
 
-export { AccessController, type AccessPrincipal, type AuditEntry, AuditLogger, BackgroundWorkerManager, BackupManager, type BackupManifest, type BackupOptions, type BackupType, type BackupVerificationResult, type BatchOp, type BenchmarkOptions, type BenchmarkReport, type BidirectionalSyncReport, type ChangeEvent, ChangeLog, type ChangeOperation, CloudObjectBackupDestination, type CloudObjectClientLike, type CompiledSchemaMetadata, type CompressionType, type ConfigValidationResult, type ConflictContext, type ConflictPolicy, type ConflictResolverFn, CredentialStore, type DatabaseBackupDestinationConfig, type DatabaseBackupProvider, type DatabaseConnectionConfig, type DatabaseProvider, type DatabaseSyncConfig, Decimal128, Decimal128Type, type DeleteResult, type DetectedFileSignature, type DurabilityPolicy, EncryptedStorageEngine, type EncryptionConfig, type EngineKind, type FailedOpRecord, type FieldValidationError, type FieldValidator, FileStorageEngine, FilesystemObjectBackupDestination, FilesystemSyncAdapter, type FilesystemSyncOptions, type FilterQuery, type FindAndModifyOptions, type HealthCheckReport, type HookEvent, type HydratedDocument, type ImageProcessingConfig, type ImageProcessorFn, type IndexDefinition, type IndexStatsReport, type IndexVerificationReport, type InferSchemaType, type IntegrityReport, type KVEntry, KeyRing, KitAccessDeniedError, KitBackupError, KitCastError, KitDB, type KitDBConnectConfig, KitDBError, type KitDBOptions, KitDocument, KitDocumentNotFoundError, KitDuplicateKeyError, KitJwt, type KitModel, type KitPermission, KitQuery, KitSyncError, KitTransactionConflictError, KitTransactionError, KitTransactionTimeoutError, KitValidationError, type LatencySummary, type LocalAuthCredentials, LocalAuthVault, LockManager, ManagedDatabaseBackupService, type MediaCategory, MemoryStorageEngine, MetricsCollector, type MetricsSnapshot, MigrationManager, type MigrationReport, MixedType, type MongoClientLike, type MongoCollectionLike, type MongoDbLike, MongoSyncAdapter, type MongoSyncOptions, NativeKitDBEngine, type ObjectBackupConfig, type ObjectBackupDestination, type ObjectBackupProvider, type ObjectBackupRunReport, ObjectBucket, ObjectId, ObjectIdType, type ObjectMetadata, type ObjectReference, type ObjectStorageConfig, ObjectStorageManager, type ObjectSyncState, type PgClientLike, type PgPoolLike, type PgQueryResult, type PopulateOption, type PostHookFn, PostgresSyncAdapter, type PostgresSyncOptions, type PreHookFn, type ProcessedImageResult, type ProjectionSpec, type PullBatchResult, type PurposeKeySet, type PushBatchResult, type QueryCondition, type QueryOptions, RecoveryManager, type RecoveryOptions, type RecoveryReport, type ReferenceCheckReport, type RelationalColumnMapping, type RemoteChange, RemoteProviderEngine, type RestoreOptions, type RestoreResult, type RetentionPolicy, type RetryQueueItem, type RootBackupIndex, type SaveOptions, type ScanOptions, type ScheduleBackupOptions, Schema, type SchemaDefinition, type SchemaFieldDefinition, type SchemaFieldOptions, type SchemaMigration, type SchemaOptions, type SchemaTypeToken, SchemaTypes, type SessionOption, type SortSpec, type StorageEngine, type StorageEngineOptions, type StorageReadWriteView, type StorageSnapshot, type StorageStats, type SyncAdapter, type SyncCheckpoint, SyncManager, type SyncPullOptions, type SyncPullReport, type SyncPushItem, type SyncPushOptions, type SyncPushReport, type TimestampOptions, type ToObjectOptions, type TransactionLockMode, TransactionManager, type TransactionOptions, TransactionSession, type TransactionState, type TransactionStats, Types, type UpdateOperators, type UpdateOptions, type UpdateQuery, type UpdateResult, type UploadObjectOptions, type ValidatorFn, type ValidatorRule, VirtualType, type WorkerDefinition, type WorkerName, type WorkerStatus, checkDiskCapacity, connect, createObjectBackupDestination, decryptBuffer, decryptString, kitdb as default, deriveAutoBackupPath, derivePurposeKeys, deserializeDoc, detectFileSignature, disconnect, encryptBuffer, encryptString, getConnection, getNativeVersion, hashPassword, isNativeAvailable, mergeUriWithAuth, model, processImageBuffer, serializeDoc, stripJpegMetadata, stripPngMetadata, stripWebpMetadata, validateConnectionConfig, validateExternalTlsUrl, validateObjectBackupConfig, verifyPassword };
+export { AccessController, AuditLogger, BackgroundWorkerManager, BackupManager, ChangeLog, CloudObjectBackupDestination, CredentialStore, Decimal128, Decimal128Type, EncryptedStorageEngine, FileStorageEngine, FilesystemObjectBackupDestination, FilesystemSyncAdapter, KeyRing, KitAccessDeniedError, KitBackupError, KitCastError, KitDB, KitDBError, KitDocument, KitDocumentNotFoundError, KitDuplicateKeyError, KitJwt, KitQuery, KitSyncError, KitTransactionConflictError, KitTransactionError, KitTransactionTimeoutError, KitValidationError, LocalAuthVault, LockManager, ManagedDatabaseBackupService, MemoryStorageEngine, MetricsCollector, MigrationManager, MixedType, MongoSyncAdapter, NativeKitDBEngine, ObjectBucket, ObjectId, ObjectIdType, ObjectStorageManager, PostgresSyncAdapter, RecoveryManager, RemoteProviderEngine, Schema, SchemaTypes, SyncManager, TransactionManager, TransactionSession, Types, VirtualType, checkDiskCapacity, connect, createObjectBackupDestination, decryptBuffer, decryptString, kitdb as default, deriveAutoBackupPath, derivePurposeKeys, deserializeDoc, detectFileSignature, disconnect, encryptBuffer, encryptString, getConnection, getNativeVersion, hashPassword, isNativeAvailable, mergeUriWithAuth, model, processImageBuffer, serializeDoc, stripJpegMetadata, stripPngMetadata, stripWebpMetadata, validateConnectionConfig, validateExternalTlsUrl, validateObjectBackupConfig, verifyPassword };
+export type { AccessPrincipal, AuditEntry, BackupManifest, BackupOptions, BackupType, BackupVerificationResult, BatchOp, BenchmarkOptions, BenchmarkReport, BidirectionalSyncReport, ChangeEvent, ChangeOperation, CloudObjectClientLike, CompiledSchemaMetadata, CompressionType, ConfigValidationResult, ConflictContext, ConflictPolicy, ConflictResolverFn, DatabaseBackupDestinationConfig, DatabaseBackupProvider, DatabaseConnectionConfig, DatabaseProvider, DatabaseSyncConfig, DeleteResult, DetectedFileSignature, DurabilityPolicy, EncryptionConfig, EngineKind, FailedOpRecord, FieldValidationError, FieldValidator, FilesystemSyncOptions, FilterQuery, FindAndModifyOptions, HealthCheckReport, HookEvent, HydratedDocument, ImageProcessingConfig, ImageProcessorFn, IndexDefinition, IndexStatsReport, IndexVerificationReport, InferSchemaType, IntegrityReport, KVEntry, KitDBConnectConfig, KitDBOptions, KitModel, KitPermission, LatencySummary, LocalAuthCredentials, MediaCategory, MetricsSnapshot, MigrationReport, MongoClientLike, MongoCollectionLike, MongoDbLike, MongoSyncOptions, ObjectBackupConfig, ObjectBackupDestination, ObjectBackupProvider, ObjectBackupRunReport, ObjectMetadata, ObjectReference, ObjectStorageConfig, ObjectSyncState, PgClientLike, PgPoolLike, PgQueryResult, PopulateOption, PostHookFn, PostgresSyncOptions, PreHookFn, ProcessedImageResult, ProjectionSpec, PullBatchResult, PurposeKeySet, PushBatchResult, QueryCondition, QueryOptions, RecoveryOptions, RecoveryReport, ReferenceCheckReport, RelationalColumnMapping, RemoteChange, RestoreOptions, RestoreResult, RetentionPolicy, RetryQueueItem, RootBackupIndex, SaveOptions, ScanOptions, ScheduleBackupOptions, SchemaDefinition, SchemaFieldDefinition, SchemaFieldOptions, SchemaMigration, SchemaOptions, SchemaTypeToken, SessionOption, SortSpec, StorageEngine, StorageEngineOptions, StorageReadWriteView, StorageSnapshot, StorageStats, SyncAdapter, SyncCheckpoint, SyncPullOptions, SyncPullReport, SyncPushItem, SyncPushOptions, SyncPushReport, TimestampOptions, ToObjectOptions, TransactionLockMode, TransactionOptions, TransactionState, TransactionStats, UpdateOperators, UpdateOptions, UpdateQuery, UpdateResult, UploadObjectOptions, ValidatorFn, ValidatorRule, WorkerDefinition, WorkerName, WorkerStatus };

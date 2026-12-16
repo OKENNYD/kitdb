@@ -14,9 +14,19 @@ CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visu
 CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: C:\Users\hp\Desktop\kitdb\node_modules\node-api-headers\include\js_native_api_types.h
 CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\stdint.h"
 CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: C:\Users\hp\Desktop\kitdb\node_modules\node-api-headers\include\node_api_types.h
-CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\cstdint"
+CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\atomic"
+CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\yvals.h"
 CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\yvals_core.h"
 CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\xkeycheck.h"
+CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\__msvc_doom_core.hpp"
+CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\crtdbg.h"
+CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\vcruntime_new_debug.h"
+CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\vcruntime_new.h"
+CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\crtdefs.h"
+CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\use_ansi.h"
+CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\cstddef"
+CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\xtr1common"
+CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\cstdint"
 CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\cstring"
 CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\string.h"
 CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\corecrt_memory.h"
@@ -24,15 +34,20 @@ CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files (x86)\Windows 
 CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\errno.h"
 CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\vcruntime_string.h"
 CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\corecrt_wstring.h"
+CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\xatomic.h"
+CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\type_traits"
+CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\intrin0.h"
+CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\intrin0.inl.h"
+CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\xthreads.h"
+CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\__msvc_threads_core.hpp"
+CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\climits"
+CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\limits.h"
+CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\xtimec.h"
+CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\ctime"
+CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\time.h"
+CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\corecrt_wtime.h"
 CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\memory"
 CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\exception"
-CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\yvals.h"
-CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\__msvc_doom_core.hpp"
-CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\crtdbg.h"
-CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\vcruntime_new_debug.h"
-CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\vcruntime_new.h"
-CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\crtdefs.h"
-CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\use_ansi.h"
 CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\cstdlib"
 CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\math.h"
 CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\corecrt_math.h"
@@ -40,10 +55,6 @@ CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files (x86)\Windows 
 CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\corecrt_malloc.h"
 CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\corecrt_search.h"
 CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\corecrt_wstdlib.h"
-CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\limits.h"
-CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\type_traits"
-CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\cstddef"
-CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\xtr1common"
 CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\malloc.h"
 CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\vcruntime_exception.h"
 CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\eh.h"
@@ -61,11 +72,9 @@ CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files (x86)\Windows 
 CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\corecrt_wio.h"
 CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\corecrt_share.h"
 CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\corecrt_wprocess.h"
-CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\corecrt_wtime.h"
 CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\sys\stat.h"
 CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\sys\types.h"
 CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\intrin.h"
-CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\intrin0.inl.h"
 CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\setjmp.h"
 CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\immintrin.h"
 CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\wmmintrin.h"
@@ -84,20 +93,33 @@ CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visu
 CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\limits"
 CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\cfloat"
 CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\float.h"
-CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\climits"
-CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\intrin0.h"
 CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\new"
-CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\xatomic.h"
 CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\xutility"
 CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\__msvc_iter_core.hpp"
 CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\utility"
 CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\initializer_list"
-CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\string"
+CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\mutex"
+CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\__msvc_chrono.hpp"
+CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\ratio"
+CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\system_error"
+CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\__msvc_system_error_abi.hpp"
+CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\cerrno"
+CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\stdexcept"
 CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\xstring"
 CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\__msvc_sanitizer_annotate_container.hpp"
 CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\__msvc_string_view.hpp"
 CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\xpolymorphic_allocator.h"
 CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\tuple"
+CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\xcall_once.h"
+CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\xerrc.h"
+CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\thread"
+CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\process.h"
+CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\corecrt_startup.h"
+CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\math.h"
+CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\vcruntime_startup.h"
+CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\shared_mutex"
+CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\condition_variable"
+CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\string"
 CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\cctype"
 CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\ctype.h"
 CMakeFiles\kitdb_native.dir\kitdb_addon.cc.obj: "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\vector"
@@ -134,6 +156,8 @@ C:\Users\hp\Desktop\kitdb\native\addon\kitdb_addon.cc:
 
 C:\Users\hp\Desktop\kitdb\node_modules\node-api-headers\include\node_api.h:
 
+"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\xthreads.h":
+
 "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\stdbool.h":
 
 "C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\stddef.h":
@@ -158,39 +182,21 @@ C:\Users\hp\Desktop\kitdb\node_modules\node-api-headers\include\js_native_api_ty
 
 C:\Users\hp\Desktop\kitdb\node_modules\node-api-headers\include\node_api_types.h:
 
-"C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\corecrt_wctype.h":
+"C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\corecrt_search.h":
 
-"C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\corecrt_math.h":
+"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\atomic":
 
-"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\cstdint":
+"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\yvals.h":
 
 "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\cstddef":
 
 "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\yvals_core.h":
 
-"C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\corecrt_wdirect.h":
+"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\intrin0.inl.h":
+
+"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\xatomic.h":
 
 "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\xkeycheck.h":
-
-"C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\string.h":
-
-"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\cwchar":
-
-"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\cstdio":
-
-"C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\corecrt_memory.h":
-
-"C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\corecrt_memcpy_s.h":
-
-"C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\corecrt_stdio_config.h":
-
-"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\vcruntime_string.h":
-
-"C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\wchar.h":
-
-"C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\corecrt_wstdio.h":
-
-"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\memory":
 
 "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\climits":
 
@@ -199,8 +205,6 @@ C:\Users\hp\Desktop\kitdb\node_modules\node-api-headers\include\node_api_types.h
 "C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\corecrt_malloc.h":
 
 "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\__msvc_doom_core.hpp":
-
-"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\yvals.h":
 
 "C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\assert.h":
 
@@ -216,47 +220,91 @@ C:\Users\hp\Desktop\kitdb\node_modules\node-api-headers\include\node_api_types.h
 
 "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\use_ansi.h":
 
-"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\cstdlib":
+"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\ctime":
 
-"C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\corecrt_share.h":
+"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\xtr1common":
 
-"C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\math.h":
+"C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\corecrt_math.h":
 
-"C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\corecrt_search.h":
+"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\cstdint":
 
-"C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\corecrt_wstdlib.h":
+"C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\string.h":
 
-"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\limits.h":
+"C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\time.h":
+
+"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\cwchar":
+
+"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\cstdio":
+
+"C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\corecrt_memory.h":
+
+"C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\corecrt_memcpy_s.h":
+
+"C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\corecrt_stdio_config.h":
+
+"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\vcruntime_string.h":
 
 "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\type_traits":
 
-"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\xtr1common":
+"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\intrin0.h":
+
+"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\__msvc_threads_core.hpp":
+
+"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\limits.h":
+
+"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\xutility":
+
+"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\xtimec.h":
+
+"C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\corecrt_wstdio.h":
+
+"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\memory":
+
+"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\cstdlib":
+
+"C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\math.h":
+
+"C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\corecrt_wstdlib.h":
 
 "C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\malloc.h":
 
 "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\vcruntime_exception.h":
 
-C:\Users\hp\Desktop\kitdb\native\kitdb\include\kitdb\db.h:
-
-"C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\corecrt_wprocess.h":
-
 "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\eh.h":
 
-"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\intrin.h":
+"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\stdexcept":
 
 "C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\corecrt_terminate.h":
 
 "C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\stdio.h":
 
+"C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\wchar.h":
+
 "C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\corecrt_wconio.h":
 
+"C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\corecrt_wctype.h":
+
+"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\__msvc_chrono.hpp":
+
+"C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\corecrt_wdirect.h":
+
 "C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\corecrt_wio.h":
+
+"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\thread":
+
+"C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\corecrt_share.h":
+
+C:\Users\hp\Desktop\kitdb\native\kitdb\include\kitdb\db.h:
+
+"C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\corecrt_wprocess.h":
 
 "C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\sys\stat.h":
 
 "C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\sys\types.h":
 
-"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\intrin0.inl.h":
+"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\intrin.h":
+
+"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\shared_mutex":
 
 "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\setjmp.h":
 
@@ -290,13 +338,7 @@ C:\Users\hp\Desktop\kitdb\native\kitdb\include\kitdb\db.h:
 
 "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\cfloat":
 
-"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\intrin0.h":
-
 "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\new":
-
-"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\xatomic.h":
-
-"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\xutility":
 
 "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\__msvc_iter_core.hpp":
 
@@ -304,7 +346,17 @@ C:\Users\hp\Desktop\kitdb\native\kitdb\include\kitdb\db.h:
 
 "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\initializer_list":
 
-"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\string":
+"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\mutex":
+
+C:\Users\hp\Desktop\kitdb\native\kitdb\include\kitdb\write_batch.h:
+
+"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\ratio":
+
+"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\system_error":
+
+"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\__msvc_system_error_abi.hpp":
+
+"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\cerrno":
 
 "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\xstring":
 
@@ -316,13 +368,27 @@ C:\Users\hp\Desktop\kitdb\native\kitdb\include\kitdb\db.h:
 
 "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\tuple":
 
+"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\xcall_once.h":
+
+"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\xerrc.h":
+
+"C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\process.h":
+
+"C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\corecrt_startup.h":
+
+"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\__msvc_bit_utils.hpp":
+
+"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\vcruntime_startup.h":
+
+"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\condition_variable":
+
+"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\string":
+
 "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\cctype":
 
 "C:\Program Files (x86)\Windows Kits\10\include\10.0.28000.0\ucrt\ctype.h":
 
 "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\vector":
-
-"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\__msvc_bit_utils.hpp":
 
 C:\Users\hp\Desktop\kitdb\native\kitdb\include\kitdb\export.h:
 
@@ -343,5 +409,3 @@ C:\Users\hp\Desktop\kitdb\native\kitdb\include\kitdb\status.h:
 "C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.51.36231\include\__msvc_minmax.hpp":
 
 C:\Users\hp\Desktop\kitdb\native\kitdb\include\kitdb\options.h:
-
-C:\Users\hp\Desktop\kitdb\native\kitdb\include\kitdb\write_batch.h:
