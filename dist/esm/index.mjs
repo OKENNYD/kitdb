@@ -36,15 +36,18 @@ var KitValidationError = class _KitValidationError extends KitDBError {
         message: issue.message,
         path: pathStr,
         kind: issue.code,
-        value: val
+        value: val,
       };
       if (!errors[pathStr]) {
         errors[pathStr] = fieldErr;
       }
       messages.push(`${pathStr}: ${issue.message}`);
     }
-    const prefix = modelName ? `${modelName} validation failed` : "Validation failed";
-    const fullMessage = messages.length > 0 ? `${prefix}: ${messages.join(", ")}` : prefix;
+    const prefix = modelName
+      ? `${modelName} validation failed`
+      : "Validation failed";
+    const fullMessage =
+      messages.length > 0 ? `${prefix}: ${messages.join(", ")}` : prefix;
     return new _KitValidationError(fullMessage, errors, zodError);
   }
 };
@@ -56,10 +59,12 @@ var KitDuplicateKeyError = class extends KitDBError {
     for (const f of fields) {
       keyPattern[f] = 1;
     }
-    const kvStr = Object.entries(values).map(([k, v]) => `${k}: ${JSON.stringify(v)}`).join(", ");
+    const kvStr = Object.entries(values)
+      .map(([k, v]) => `${k}: ${JSON.stringify(v)}`)
+      .join(", ");
     super(
       `E11000 duplicate key error collection: ${collection} dup key: { ${kvStr} }`,
-      11e3
+      11e3,
     );
     this.name = "KitDuplicateKeyError";
     this.keyPattern = keyPattern;
@@ -78,8 +83,9 @@ var KitCastError = class extends KitDBError {
   kind;
   constructor(kind, value, path11, message) {
     super(
-      message ?? `Cast to ${kind} failed for value "${String(value)}" at path "${path11}"`,
-      "KITDB_CAST_ERROR"
+      message ??
+        `Cast to ${kind} failed for value "${String(value)}" at path "${path11}"`,
+      "KITDB_CAST_ERROR",
     );
     this.name = "KitCastError";
     this.kind = kind;
@@ -103,7 +109,10 @@ var KitTransactionConflictError = class extends KitTransactionError {
 };
 var KitTransactionTimeoutError = class extends KitTransactionError {
   constructor(txId, timeoutMs) {
-    super(`Transaction ${txId} exceeded timeout of ${timeoutMs}ms`, "KITDB_TX_TIMEOUT");
+    super(
+      `Transaction ${txId} exceeded timeout of ${timeoutMs}ms`,
+      "KITDB_TX_TIMEOUT",
+    );
     this.name = "KitTransactionTimeoutError";
   }
 };
@@ -111,7 +120,7 @@ var KitAccessDeniedError = class extends KitDBError {
   constructor(action, resource) {
     super(
       `Access denied for action "${action}"${resource ? ` on "${resource}"` : ""}`,
-      "KITDB_ACCESS_DENIED"
+      "KITDB_ACCESS_DENIED",
     );
     this.name = "KitAccessDeniedError";
   }
@@ -144,12 +153,20 @@ import crypto from "crypto";
 import fs from "fs";
 import path from "path";
 function frameChecksum(op, k, v) {
-  return crypto.createHash("sha256").update(op).update("\0").update(k).update("\0").update(v ?? "").digest("hex").slice(0, 16);
+  return crypto
+    .createHash("sha256")
+    .update(op)
+    .update("\0")
+    .update(k)
+    .update("\0")
+    .update(v ?? "")
+    .digest("hex")
+    .slice(0, 16);
 }
 function scanMap(map, options = {}) {
   const { prefix, gte, gt, lte, lt, limit, reverse } = options;
-  const keys = Array.from(map.keys()).sort(
-    (a, b) => a < b ? -1 : a > b ? 1 : 0
+  const keys = Array.from(map.keys()).sort((a, b) =>
+    a < b ? -1 : a > b ? 1 : 0,
   );
   if (reverse) keys.reverse();
   const result = [];
@@ -191,7 +208,8 @@ var FileStorageEngine = class _FileStorageEngine {
   constructor(location, options = {}) {
     this.location = path.resolve(location);
     this.options = options;
-    this.durability = options.durability ?? (options.sync ? "durable" : "balanced");
+    this.durability =
+      options.durability ?? (options.sync ? "durable" : "balanced");
     this.walPath = path.join(this.location, "KITDB.wal");
     this.lockPath = path.join(this.location, "KITDB.lock");
   }
@@ -199,26 +217,31 @@ var FileStorageEngine = class _FileStorageEngine {
     if (_FileStorageEngine.activeLocks.has(this.location)) {
       throw new KitDBError(
         `Database at ${this.location} is already locked by another active handle`,
-        "KITDB_LOCKED"
+        "KITDB_LOCKED",
       );
     }
     const lockPayload = JSON.stringify({
       pid: process.pid,
-      openedAt: (/* @__PURE__ */ new Date()).toISOString()
+      openedAt: /* @__PURE__ */ new Date().toISOString(),
     });
     try {
-      fs.writeFileSync(this.lockPath, lockPayload, { flag: "wx", encoding: "utf8" });
+      fs.writeFileSync(this.lockPath, lockPayload, {
+        flag: "wx",
+        encoding: "utf8",
+      });
     } catch (err) {
       const code = err.code;
       if (code === "EEXIST") {
         try {
-          const existing = JSON.parse(
-            fs.readFileSync(this.lockPath, "utf8")
-          );
-          if (existing.pid && existing.pid !== process.pid && isProcessAlive(existing.pid)) {
+          const existing = JSON.parse(fs.readFileSync(this.lockPath, "utf8"));
+          if (
+            existing.pid &&
+            existing.pid !== process.pid &&
+            isProcessAlive(existing.pid)
+          ) {
             throw new KitDBError(
               `Database at ${this.location} is locked by process ${existing.pid}`,
-              "KITDB_LOCKED"
+              "KITDB_LOCKED",
             );
           }
           fs.writeFileSync(this.lockPath, lockPayload, { encoding: "utf8" });
@@ -238,8 +261,7 @@ var FileStorageEngine = class _FileStorageEngine {
       if (fs.existsSync(this.lockPath)) {
         fs.unlinkSync(this.lockPath);
       }
-    } catch {
-    }
+    } catch {}
   }
   open() {
     if (this.opened) return;
@@ -247,14 +269,14 @@ var FileStorageEngine = class _FileStorageEngine {
     if (exists && this.options.errorIfExists) {
       throw new KitDBError(
         `Database already exists at ${this.location}`,
-        "KITDB_EXISTS"
+        "KITDB_EXISTS",
       );
     }
     if (!exists) {
       if (this.options.createIfMissing === false) {
         throw new KitDBError(
           `Database does not exist at ${this.location}`,
-          "KITDB_NOT_FOUND"
+          "KITDB_NOT_FOUND",
         );
       }
       fs.mkdirSync(this.location, { recursive: true });
@@ -271,8 +293,7 @@ var FileStorageEngine = class _FileStorageEngine {
             try {
               fs.fsyncSync(this.walFd);
               this.dirtySinceSync = false;
-            } catch {
-            }
+            } catch {}
           }
         }, interval);
         this.flushTimer.unref();
@@ -300,7 +321,7 @@ var FileStorageEngine = class _FileStorageEngine {
             if (strict) {
               throw new KitDBError(
                 `WAL corruption detected at line ${i + 1}: checksum mismatch`,
-                "KITDB_CORRUPTION"
+                "KITDB_CORRUPTION",
               );
             }
             continue;
@@ -317,7 +338,7 @@ var FileStorageEngine = class _FileStorageEngine {
         if (strict) {
           throw new KitDBError(
             `WAL corruption detected at line ${i + 1}: invalid frame`,
-            "KITDB_CORRUPTION"
+            "KITDB_CORRUPTION",
           );
         }
       }
@@ -333,8 +354,7 @@ var FileStorageEngine = class _FileStorageEngine {
     if (this.walFd !== null) {
       try {
         fs.fsyncSync(this.walFd);
-      } catch {
-      }
+      } catch {}
       fs.closeSync(this.walFd);
       this.walFd = null;
     }
@@ -377,7 +397,7 @@ var FileStorageEngine = class _FileStorageEngine {
         op: "put",
         k,
         v,
-        crc: frameChecksum("put", k, v)
+        crc: frameChecksum("put", k, v),
       };
       lines.push(JSON.stringify(frame));
     }
@@ -398,7 +418,7 @@ var FileStorageEngine = class _FileStorageEngine {
     this.store.set(key, value);
     this.appendFrames(
       [{ op: "put", k: key, v: value, crc: frameChecksum("put", key, value) }],
-      sync
+      sync,
     );
   }
   get(key) {
@@ -411,7 +431,7 @@ var FileStorageEngine = class _FileStorageEngine {
     this.store.delete(key);
     this.appendFrames(
       [{ op: "del", k: key, crc: frameChecksum("del", key) }],
-      sync
+      sync,
     );
   }
   batch(ops, sync) {
@@ -425,14 +445,14 @@ var FileStorageEngine = class _FileStorageEngine {
           op: "put",
           k: op.key,
           v,
-          crc: frameChecksum("put", op.key, v)
+          crc: frameChecksum("put", op.key, v),
         });
       } else {
         this.store.delete(op.key);
         frames.push({
           op: "del",
           k: op.key,
-          crc: frameChecksum("del", op.key)
+          crc: frameChecksum("del", op.key),
         });
       }
     }
@@ -471,18 +491,20 @@ var FileStorageEngine = class _FileStorageEngine {
     let released = false;
     return {
       get(key) {
-        if (released) throw new KitDBError("Snapshot released", "KITDB_SNAPSHOT_RELEASED");
+        if (released)
+          throw new KitDBError("Snapshot released", "KITDB_SNAPSHOT_RELEASED");
         const val = frozen.get(key);
         return val === void 0 ? null : val;
       },
       scan(opts) {
-        if (released) throw new KitDBError("Snapshot released", "KITDB_SNAPSHOT_RELEASED");
+        if (released)
+          throw new KitDBError("Snapshot released", "KITDB_SNAPSHOT_RELEASED");
         return scanMap(frozen, opts);
       },
       release() {
         released = true;
         frozen.clear();
-      }
+      },
     };
   }
   verifyIntegrity() {
@@ -498,7 +520,10 @@ var FileStorageEngine = class _FileStorageEngine {
       if (!trimmed) continue;
       try {
         const rec = JSON.parse(trimmed);
-        if (rec.crc !== void 0 && rec.crc !== frameChecksum(rec.op, rec.k, rec.v)) {
+        if (
+          rec.crc !== void 0 &&
+          rec.crc !== frameChecksum(rec.op, rec.k, rec.v)
+        ) {
           corrupted++;
         } else {
           valid++;
@@ -511,7 +536,8 @@ var FileStorageEngine = class _FileStorageEngine {
       ok: corrupted === 0,
       keysVerified: valid,
       corruptedRecords: corrupted,
-      error: corrupted > 0 ? `${corrupted} corrupted WAL frame(s) detected` : void 0
+      error:
+        corrupted > 0 ? `${corrupted} corrupted WAL frame(s) detected` : void 0,
     };
   }
   repair() {
@@ -552,8 +578,7 @@ var FileStorageEngine = class _FileStorageEngine {
             diskBytes += st.size;
             fileCount++;
           }
-        } catch {
-        }
+        } catch {}
       }
     }
     let memBytes = 0;
@@ -568,7 +593,7 @@ var FileStorageEngine = class _FileStorageEngine {
       diskBytes,
       fileCount,
       approximateMemoryBytes: memBytes,
-      compactions: this.compactions
+      compactions: this.compactions,
     };
   }
   destroy() {
@@ -594,8 +619,8 @@ var FileStorageEngine = class _FileStorageEngine {
 // src/engine/memory-engine.ts
 function scanMap2(map, options = {}) {
   const { prefix, gte, gt, lte, lt, limit, reverse } = options;
-  const keys = Array.from(map.keys()).sort(
-    (a, b) => a < b ? -1 : a > b ? 1 : 0
+  const keys = Array.from(map.keys()).sort((a, b) =>
+    a < b ? -1 : a > b ? 1 : 0,
   );
   if (reverse) {
     keys.reverse();
@@ -675,26 +700,27 @@ var MemoryStorageEngine = class {
     let released = false;
     return {
       get(key) {
-        if (released) throw new KitDBError("Snapshot released", "KITDB_SNAPSHOT_RELEASED");
+        if (released)
+          throw new KitDBError("Snapshot released", "KITDB_SNAPSHOT_RELEASED");
         const val = frozen.get(key);
         return val === void 0 ? null : val;
       },
       scan(opts) {
-        if (released) throw new KitDBError("Snapshot released", "KITDB_SNAPSHOT_RELEASED");
+        if (released)
+          throw new KitDBError("Snapshot released", "KITDB_SNAPSHOT_RELEASED");
         return scanMap2(frozen, opts);
       },
       release() {
         released = true;
         frozen.clear();
-      }
+      },
     };
   }
   verifyIntegrity() {
     this.assertOpen();
     return { ok: true, keysVerified: this.store.size };
   }
-  repair() {
-  }
+  repair() {}
   compactRange() {
     this.assertOpen();
     this.compactions++;
@@ -715,7 +741,7 @@ var MemoryStorageEngine = class {
       diskBytes: 0,
       fileCount: 0,
       approximateMemoryBytes: memBytes,
-      compactions: this.compactions
+      compactions: this.compactions,
     };
   }
   destroy() {
@@ -735,7 +761,7 @@ function getSearchRoots() {
     roots.push(
       path2.resolve(__dirname, ".."),
       path2.resolve(__dirname, "..", ".."),
-      path2.resolve(__dirname, "..", "..", "..")
+      path2.resolve(__dirname, "..", "..", ".."),
     );
   }
   roots.push(process.cwd());
@@ -749,10 +775,16 @@ function loadNativeBinding() {
     path2.join("native", "build", "Release", "kitdb_native.node"),
     path2.join("native", "build", "kitdb_native.node"),
     path2.join("build", "Release", "kitdb_native.node"),
-    path2.join("prebuilds", `${process.platform}-${process.arch}`, "kitdb_native.node")
+    path2.join(
+      "prebuilds",
+      `${process.platform}-${process.arch}`,
+      "kitdb_native.node",
+    ),
   ];
   const req = createRequire(
-    typeof __filename === "string" ? __filename : path2.join(process.cwd(), "package.json")
+    typeof __filename === "string"
+      ? __filename
+      : path2.join(process.cwd(), "package.json"),
   );
   for (const root of getSearchRoots()) {
     for (const rel of candidateRelPaths) {
@@ -761,8 +793,7 @@ function loadNativeBinding() {
         try {
           cachedBinding = req(fullPath);
           return cachedBinding;
-        } catch {
-        }
+        } catch {}
       }
     }
   }
@@ -792,13 +823,14 @@ var NativeKitDBEngine = class {
     if (!binding) {
       throw new KitDBError(
         'Native C++ KitDB addon (kitdb_native.node) is not built. Run "npm run build:native" or select engine: "file" / "memory".',
-        "KITDB_NATIVE_UNAVAILABLE"
+        "KITDB_NATIVE_UNAVAILABLE",
       );
     }
     this.binding = binding;
     this.location = path2.resolve(location);
     this.options = options;
-    this.durability = options.durability ?? (options.sync ? "durable" : "balanced");
+    this.durability =
+      options.durability ?? (options.sync ? "durable" : "balanced");
   }
   resolveSync(override) {
     if (override !== void 0) return override;
@@ -816,7 +848,7 @@ var NativeKitDBEngine = class {
       paranoidChecks: this.options.paranoidChecks ?? false,
       writeBufferSize: this.options.writeBufferSize,
       maxOpenFiles: this.options.maxOpenFiles,
-      blockSize: this.options.blockSize
+      blockSize: this.options.blockSize,
     });
     if (this.durability === "balanced") {
       const interval = this.options.balancedFlushIntervalMs ?? 500;
@@ -827,11 +859,10 @@ var NativeKitDBEngine = class {
               this.handle,
               "__kitdb_sync__",
               String(Date.now()),
-              true
+              true,
             );
             this.dirtySinceSync = false;
-          } catch {
-          }
+          } catch {}
         }
       }, interval);
       this.flushTimer.unref();
@@ -846,8 +877,7 @@ var NativeKitDBEngine = class {
     for (const snap of this.activeSnapshots) {
       try {
         this.binding.releaseSnapshot(snap);
-      } catch {
-      }
+      } catch {}
     }
     this.activeSnapshots.clear();
     this.binding.close(this.handle);
@@ -925,7 +955,7 @@ var NativeKitDBEngine = class {
         released = true;
         activeSet.delete(snapHandle);
         binding.releaseSnapshot(snapHandle);
-      }
+      },
     };
   }
   verifyIntegrity() {
@@ -958,8 +988,7 @@ var NativeKitDBEngine = class {
             diskBytes += st.size;
             fileCount++;
           }
-        } catch {
-        }
+        } catch {}
       }
     }
     let lsmStats;
@@ -968,7 +997,7 @@ var NativeKitDBEngine = class {
       lsmStats = this.binding.getProperty(this.handle, "kitdb.stats") ?? void 0;
       const memStr = this.binding.getProperty(
         this.handle,
-        "kitdb.approximate-memory-usage"
+        "kitdb.approximate-memory-usage",
       );
       if (memStr) {
         const parsed = Number(memStr);
@@ -984,7 +1013,7 @@ var NativeKitDBEngine = class {
       fileCount,
       approximateMemoryBytes,
       lsmStats,
-      compactions: this.compactions
+      compactions: this.compactions,
     };
   }
   destroy() {
@@ -1024,7 +1053,7 @@ function createStorageEngine(location, engine = "auto", options = {}) {
   if (!allowFallback) {
     throw new KitDBError(
       'Production engine enforcement: Native C++ KitDB addon is unavailable and silent fallback to JS file engine is disabled. Run "npm run build:native" or pass { allowFallback: true }.',
-      "KITDB_ENGINE_ENFORCEMENT"
+      "KITDB_ENGINE_ENFORCEMENT",
     );
   }
   return new FileStorageEngine(location, options);
@@ -1058,7 +1087,7 @@ var KeyRing = class {
     if (!k) {
       throw new KitDBError(
         `Encryption key "${keyId}" not found in KeyRing`,
-        "KITDB_KEY_NOT_FOUND"
+        "KITDB_KEY_NOT_FOUND",
       );
     }
     return k;
@@ -1083,7 +1112,7 @@ function encryptBuffer(plaintext, keyRing) {
     keyId,
     iv: iv.toString("hex"),
     authTag: authTag.toString("hex"),
-    ciphertext: encrypted
+    ciphertext: encrypted,
   };
 }
 function decryptBuffer(ciphertext, keyRing, meta) {
@@ -1091,7 +1120,7 @@ function decryptBuffer(ciphertext, keyRing, meta) {
   const decipher = crypto2.createDecipheriv(
     "aes-256-gcm",
     key,
-    Buffer.from(meta.iv, "hex")
+    Buffer.from(meta.iv, "hex"),
   );
   decipher.setAuthTag(Buffer.from(meta.authTag, "hex"));
   return Buffer.concat([decipher.update(ciphertext), decipher.final()]);
@@ -1099,7 +1128,7 @@ function decryptBuffer(ciphertext, keyRing, meta) {
 function encryptString(plaintext, keyRing) {
   const { keyId, iv, authTag, ciphertext } = encryptBuffer(
     Buffer.from(plaintext, "utf8"),
-    keyRing
+    keyRing,
   );
   return `${ENC_PREFIX}${keyId}:${iv}:${authTag}:${ciphertext.toString("base64")}`;
 }
@@ -1110,13 +1139,16 @@ function decryptString(encoded, keyRing) {
   const rest = encoded.slice(ENC_PREFIX.length);
   const parts = rest.split(":");
   if (parts.length !== 4) {
-    throw new KitDBError("Corrupted encrypted record envelope", "KITDB_CRYPTO_ERROR");
+    throw new KitDBError(
+      "Corrupted encrypted record envelope",
+      "KITDB_CRYPTO_ERROR",
+    );
   }
   const [keyId, iv, authTag, b64] = parts;
   const plain = decryptBuffer(Buffer.from(b64, "base64"), keyRing, {
     keyId,
     iv,
-    authTag
+    authTag,
   });
   return plain.toString("utf8");
 }
@@ -1156,28 +1188,32 @@ var EncryptedStorageEngine = class {
     this.inner.del(key, sync);
   }
   batch(ops, sync) {
-    const encOps = ops.map(
-      (op) => op.type === "put" ? {
-        type: "put",
-        key: op.key,
-        value: encryptString(op.value ?? "", this.keyRing)
-      } : op
+    const encOps = ops.map((op) =>
+      op.type === "put"
+        ? {
+            type: "put",
+            key: op.key,
+            value: encryptString(op.value ?? "", this.keyRing),
+          }
+        : op,
     );
     this.inner.batch(encOps, sync);
   }
   scan(options) {
     return this.inner.scan(options).map((e) => ({
       key: e.key,
-      value: decryptString(e.value, this.keyRing)
+      value: decryptString(e.value, this.keyRing),
     }));
   }
   async batchAsync(ops, sync) {
-    const encOps = ops.map(
-      (op) => op.type === "put" ? {
-        type: "put",
-        key: op.key,
-        value: encryptString(op.value ?? "", this.keyRing)
-      } : op
+    const encOps = ops.map((op) =>
+      op.type === "put"
+        ? {
+            type: "put",
+            key: op.key,
+            value: encryptString(op.value ?? "", this.keyRing),
+          }
+        : op,
     );
     await this.inner.batchAsync(encOps, sync);
   }
@@ -1185,7 +1221,7 @@ var EncryptedStorageEngine = class {
     const entries = await this.inner.scanAsync(options);
     return entries.map((e) => ({
       key: e.key,
-      value: decryptString(e.value, this.keyRing)
+      value: decryptString(e.value, this.keyRing),
     }));
   }
   createSnapshot() {
@@ -1199,12 +1235,12 @@ var EncryptedStorageEngine = class {
       scan(options) {
         return innerSnap.scan(options).map((e) => ({
           key: e.key,
-          value: decryptString(e.value, keyRing)
+          value: decryptString(e.value, keyRing),
         }));
       },
       release() {
         innerSnap.release();
-      }
+      },
     };
   }
   /**
@@ -1218,7 +1254,7 @@ var EncryptedStorageEngine = class {
       const slice = allPlain.slice(i, i + chunkSize);
       this.batch(
         slice.map((e) => ({ type: "put", key: e.key, value: e.value })),
-        true
+        true,
       );
     }
     return { reencryptedCount: allPlain.length };
@@ -1236,7 +1272,7 @@ var EncryptedStorageEngine = class {
       return {
         ok: false,
         keysVerified: 0,
-        error: err instanceof Error ? err.message : String(err)
+        error: err instanceof Error ? err.message : String(err),
       };
     }
   }
@@ -1262,10 +1298,14 @@ var CredentialStore = class _CredentialStore {
   static PREFIX = "sec:cred:";
   constructor(getEngine, masterKey) {
     this.getEngine = getEngine;
-    this.keyRing = masterKey instanceof KeyRing ? masterKey : new KeyRing({ key: masterKey });
+    this.keyRing =
+      masterKey instanceof KeyRing
+        ? masterKey
+        : new KeyRing({ key: masterKey });
   }
   set(name, secret) {
-    const payload = typeof secret === "string" ? secret : JSON.stringify(secret);
+    const payload =
+      typeof secret === "string" ? secret : JSON.stringify(secret);
     const enc = encryptString(payload, this.keyRing);
     this.getEngine().put(`${_CredentialStore.PREFIX}${name}`, enc, true);
   }
@@ -1282,7 +1322,9 @@ var CredentialStore = class _CredentialStore {
     this.getEngine().del(`${_CredentialStore.PREFIX}${name}`, true);
   }
   list() {
-    return this.getEngine().scan({ prefix: _CredentialStore.PREFIX }).map((e) => e.key.slice(_CredentialStore.PREFIX.length));
+    return this.getEngine()
+      .scan({ prefix: _CredentialStore.PREFIX })
+      .map((e) => e.key.slice(_CredentialStore.PREFIX.length));
   }
 };
 
@@ -1316,49 +1358,50 @@ var ChangeLog = class {
     if (!this.enabled) {
       const dummy = {
         seq: 0,
-        timestamp: (/* @__PURE__ */ new Date()).toISOString(),
+        timestamp: /* @__PURE__ */ new Date().toISOString(),
         collection: input.collection,
         docId: input.docId,
         op: input.op,
         docJson: input.docJson,
         tombstone: input.op === "delete",
         origin: input.origin ?? this.originId,
-        txId: input.txId
+        txId: input.txId,
       };
       return { seq: 0, ops: [], event: dummy };
     }
     const nextSeq = this.getCurrentSeq(view) + 1;
     const event = {
       seq: nextSeq,
-      timestamp: (/* @__PURE__ */ new Date()).toISOString(),
+      timestamp: /* @__PURE__ */ new Date().toISOString(),
       collection: input.collection,
       docId: input.docId,
       op: input.op,
       docJson: input.docJson,
       tombstone: input.op === "delete",
       origin: input.origin ?? this.originId,
-      txId: input.txId
+      txId: input.txId,
     };
     const ops = [
       {
         type: "put",
         key: `${CHANGELOG_PREFIX}${padChangeSeq(nextSeq)}`,
-        value: JSON.stringify(event)
+        value: JSON.stringify(event),
       },
       {
         type: "put",
         key: CHANGELOG_SEQ_KEY,
-        value: String(nextSeq)
-      }
+        value: String(nextSeq),
+      },
     ];
     return { seq: nextSeq, ops, event };
   }
   readSince(afterSeq = 0, options = {}) {
     const engine = this.getEngine();
-    const gtKey = afterSeq > 0 ? `${CHANGELOG_PREFIX}${padChangeSeq(afterSeq)}` : void 0;
+    const gtKey =
+      afterSeq > 0 ? `${CHANGELOG_PREFIX}${padChangeSeq(afterSeq)}` : void 0;
     const entries = engine.scan({
       prefix: CHANGELOG_PREFIX,
-      gt: gtKey
+      gt: gtKey,
     });
     const out = [];
     for (const e of entries) {
@@ -1379,7 +1422,7 @@ var ChangeLog = class {
     const ltKey = `${CHANGELOG_PREFIX}${padChangeSeq(seqExclusive)}`;
     const entries = engine.scan({
       prefix: CHANGELOG_PREFIX,
-      lt: ltKey
+      lt: ltKey,
     });
     if (entries.length === 0) return 0;
     engine.batch(entries.map((e) => ({ type: "del", key: e.key })));
@@ -1431,11 +1474,12 @@ var BackupManager = class {
     if (requestedType === "incremental") {
       const existing = this.listBackups(destRoot);
       if (options.parentId) {
-        parentManifest = existing.find((b) => b.backupId === options.parentId) ?? null;
+        parentManifest =
+          existing.find((b) => b.backupId === options.parentId) ?? null;
         if (!parentManifest) {
           throw new KitBackupError(
             `Parent backup "${options.parentId}" not found in ${destRoot}`,
-            "KITDB_BACKUP_PARENT_MISSING"
+            "KITDB_BACKUP_PARENT_MISSING",
           );
         }
       } else if (existing.length > 0) {
@@ -1444,7 +1488,7 @@ var BackupManager = class {
         effectiveType = "full";
       }
     }
-    const backupId = `bkp_${(/* @__PURE__ */ new Date()).toISOString().replace(/[:.]/g, "-")}_${crypto3.randomBytes(4).toString("hex")}`;
+    const backupId = `bkp_${/* @__PURE__ */ new Date().toISOString().replace(/[:.]/g, "-")}_${crypto3.randomBytes(4).toString("hex")}`;
     const finalDir = path3.join(destRoot, backupId);
     const stagingDir = path3.join(destRoot, `${backupId}.tmp`);
     const engine = this.host.getEngine();
@@ -1460,16 +1504,17 @@ var BackupManager = class {
         lines = allEntries.map((e) => JSON.stringify(e));
       } else {
         baseSeq = parentManifest.endSeq;
-        const gtKey = baseSeq > 0 ? `${CHANGELOG_PREFIX}${padChangeSeq(baseSeq)}` : void 0;
+        const gtKey =
+          baseSeq > 0 ? `${CHANGELOG_PREFIX}${padChangeSeq(baseSeq)}` : void 0;
         const logEntries = snapshot.scan({
           prefix: CHANGELOG_PREFIX,
-          gt: gtKey
+          gt: gtKey,
         });
         lines = logEntries.map((e) => e.value);
       }
       const rawBuf = Buffer.from(
         lines.length > 0 ? lines.join("\n") + "\n" : "",
-        "utf8"
+        "utf8",
       );
       const rawSha256 = sha256Hex(rawBuf);
       let payloadBuf = compressBuf(rawBuf, compression);
@@ -1481,11 +1526,16 @@ var BackupManager = class {
           algorithm: "aes-256-gcm",
           keyId: enc.keyId,
           iv: enc.iv,
-          authTag: enc.authTag
+          authTag: enc.authTag,
         };
       }
       const payloadSha256 = sha256Hex(payloadBuf);
-      const ext = compression === "gzip" ? ".jsonl.gz" : compression === "brotli" ? ".jsonl.br" : ".jsonl";
+      const ext =
+        compression === "gzip"
+          ? ".jsonl.gz"
+          : compression === "brotli"
+            ? ".jsonl.br"
+            : ".jsonl";
       const payloadFile = `data${ext}${keyRing ? ".enc" : ""}`;
       fs3.mkdirSync(stagingDir, { recursive: true });
       const payloadPath = path3.join(stagingDir, payloadFile);
@@ -1502,7 +1552,7 @@ var BackupManager = class {
         backupId,
         type: effectiveType,
         status: "completed",
-        createdAt: (/* @__PURE__ */ new Date()).toISOString(),
+        createdAt: /* @__PURE__ */ new Date().toISOString(),
         parentId: parentManifest ? parentManifest.backupId : null,
         baseSeq,
         endSeq,
@@ -1516,7 +1566,7 @@ var BackupManager = class {
         sha256: payloadSha256,
         rawSha256,
         durationMs,
-        sourceEngine: engine.engineName
+        sourceEngine: engine.engineName,
       };
       const manifestPath = path3.join(stagingDir, "manifest.json");
       const mfd = fs3.openSync(manifestPath, "w");
@@ -1536,9 +1586,9 @@ var BackupManager = class {
           type: effectiveType,
           entryCount: lines.length,
           payloadBytes: payloadBuf.length,
-          encrypted: Boolean(keyRing)
+          encrypted: Boolean(keyRing),
         },
-        finalDir
+        finalDir,
       );
       return manifest;
     } catch (err) {
@@ -1546,14 +1596,15 @@ var BackupManager = class {
         if (fs3.existsSync(stagingDir)) {
           fs3.rmSync(stagingDir, { recursive: true, force: true });
         }
-      } catch {
-      }
-      this.host.getAuditLogger?.().record(
-        "backup.create",
-        "failure",
-        { error: err instanceof Error ? err.message : String(err) },
-        destRoot
-      );
+      } catch {}
+      this.host
+        .getAuditLogger?.()
+        .record(
+          "backup.create",
+          "failure",
+          { error: err instanceof Error ? err.message : String(err) },
+          destRoot,
+        );
       throw err;
     } finally {
       snapshot.release();
@@ -1587,14 +1638,11 @@ var BackupManager = class {
       const manifestPath = path3.join(destRoot, entry, "manifest.json");
       if (!fs3.existsSync(manifestPath)) continue;
       try {
-        const parsed = JSON.parse(
-          fs3.readFileSync(manifestPath, "utf8")
-        );
+        const parsed = JSON.parse(fs3.readFileSync(manifestPath, "utf8"));
         if (parsed.status === "completed" && parsed.backupId) {
           manifests.push(parsed);
         }
-      } catch {
-      }
+      } catch {}
     }
     manifests.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
     return manifests;
@@ -1610,13 +1658,11 @@ var BackupManager = class {
     }
     let manifest;
     try {
-      manifest = JSON.parse(
-        fs3.readFileSync(manifestPath, "utf8")
-      );
+      manifest = JSON.parse(fs3.readFileSync(manifestPath, "utf8"));
     } catch (err) {
       return {
         valid: false,
-        error: `Invalid manifest.json: ${err instanceof Error ? err.message : String(err)}`
+        error: `Invalid manifest.json: ${err instanceof Error ? err.message : String(err)}`,
       };
     }
     const payloadPath = path3.join(dir, manifest.payloadFile);
@@ -1624,7 +1670,7 @@ var BackupManager = class {
       return {
         valid: false,
         backupId: manifest.backupId,
-        error: `Payload file ${manifest.payloadFile} not found`
+        error: `Payload file ${manifest.payloadFile} not found`,
       };
     }
     try {
@@ -1633,7 +1679,7 @@ var BackupManager = class {
         return {
           valid: false,
           backupId: manifest.backupId,
-          error: "Payload SHA-256 checksum mismatch (backup may be corrupted)"
+          error: "Payload SHA-256 checksum mismatch (backup may be corrupted)",
         };
       }
       let rawBuf = payloadBuf;
@@ -1643,7 +1689,7 @@ var BackupManager = class {
           return {
             valid: false,
             backupId: manifest.backupId,
-            error: "Backup is encrypted; provide encryption key to verify"
+            error: "Backup is encrypted; provide encryption key to verify",
           };
         }
         rawBuf = decryptBuffer(rawBuf, keyRing, manifest.encryptionMeta);
@@ -1653,7 +1699,7 @@ var BackupManager = class {
         return {
           valid: false,
           backupId: manifest.backupId,
-          error: "Decompressed raw SHA-256 checksum mismatch"
+          error: "Decompressed raw SHA-256 checksum mismatch",
         };
       }
       const text = rawBuf.toString("utf8");
@@ -1662,7 +1708,7 @@ var BackupManager = class {
         return {
           valid: false,
           backupId: manifest.backupId,
-          error: `Expected ${manifest.entryCount} entries, found ${lines.length}`
+          error: `Expected ${manifest.entryCount} entries, found ${lines.length}`,
         };
       }
       for (const line of lines) {
@@ -1672,13 +1718,13 @@ var BackupManager = class {
         valid: true,
         backupId: manifest.backupId,
         type: manifest.type,
-        entryCount: lines.length
+        entryCount: lines.length,
       };
     } catch (err) {
       return {
         valid: false,
         backupId: manifest.backupId,
-        error: err instanceof Error ? err.message : String(err)
+        error: err instanceof Error ? err.message : String(err),
       };
     }
   }
@@ -1694,7 +1740,7 @@ var BackupManager = class {
     let candidates = [...all];
     if (policy.maxAgeMs !== void 0) {
       candidates = candidates.filter(
-        (b) => now - new Date(b.createdAt).getTime() <= policy.maxAgeMs
+        (b) => now - new Date(b.createdAt).getTime() <= policy.maxAgeMs,
       );
     }
     if (policy.maxBackups !== void 0 && candidates.length > policy.maxBackups) {
@@ -1721,7 +1767,10 @@ var BackupManager = class {
       if (keepIds.has(b.backupId)) {
         kept.push(b.backupId);
       } else {
-        fs3.rmSync(path3.join(destRoot, b.backupId), { recursive: true, force: true });
+        fs3.rmSync(path3.join(destRoot, b.backupId), {
+          recursive: true,
+          force: true,
+        });
         deleted.push(b.backupId);
       }
     }
@@ -1735,10 +1784,13 @@ var BackupManager = class {
     const fullEveryN = options.fullEveryN ?? 7;
     const runNow = async () => {
       runCount++;
-      const useFull = options.type === "full" || runCount === 1 || options.type === "incremental" && runCount % fullEveryN === 1;
+      const useFull =
+        options.type === "full" ||
+        runCount === 1 ||
+        (options.type === "incremental" && runCount % fullEveryN === 1);
       const manifest = await this.createBackup({
         ...options,
-        type: useFull ? "full" : options.type ?? "full"
+        type: useFull ? "full" : (options.type ?? "full"),
       });
       if (options.retention) {
         this.applyRetention(options.destination, options.retention);
@@ -1756,7 +1808,7 @@ var BackupManager = class {
       stop() {
         clearInterval(timer);
       },
-      runNow
+      runNow,
     };
   }
   /**
@@ -1772,7 +1824,7 @@ var BackupManager = class {
     if (fs3.existsSync(targetAbs) && !options.overwrite) {
       throw new KitBackupError(
         `Restore target "${targetAbs}" already exists. Pass { overwrite: true } to replace it.`,
-        "KITDB_RESTORE_EXISTS"
+        "KITDB_RESTORE_EXISTS",
       );
     }
     const chain = [];
@@ -1780,16 +1832,16 @@ var BackupManager = class {
     const visited = /* @__PURE__ */ new Set();
     while (true) {
       const check = this.verifyBackup(currentDir, {
-        encryption: options.encryption
+        encryption: options.encryption,
       });
       if (!check.valid) {
         throw new KitBackupError(
           `Backup verification failed for ${currentDir}: ${check.error}`,
-          "KITDB_BACKUP_INVALID"
+          "KITDB_BACKUP_INVALID",
         );
       }
       const manifest = JSON.parse(
-        fs3.readFileSync(path3.join(currentDir, "manifest.json"), "utf8")
+        fs3.readFileSync(path3.join(currentDir, "manifest.json"), "utf8"),
       );
       if (visited.has(manifest.backupId)) {
         throw new KitBackupError("Cyclic backup parent chain detected");
@@ -1803,7 +1855,7 @@ var BackupManager = class {
     }
     if (chain[0].manifest.type !== "full") {
       throw new KitBackupError(
-        "Cannot restore incremental backup without a base full backup"
+        "Cannot restore incremental backup without a base full backup",
       );
     }
     const keyRing = resolveKeyRing(options.encryption);
@@ -1819,12 +1871,15 @@ var BackupManager = class {
         buf = decryptBuffer(buf, keyRing, m.encryptionMeta);
       }
       buf = decompressBuf(buf, m.compression);
-      return buf.toString("utf8").split("\n").filter((l) => l.trim().length > 0);
+      return buf
+        .toString("utf8")
+        .split("\n")
+        .filter((l) => l.trim().length > 0);
     };
     const stagingEngine = createStorageEngine(
       stagingPath,
       options.engine ?? "auto",
-      { durability: "durable" }
+      { durability: "durable" },
     );
     try {
       stagingEngine.open();
@@ -1849,13 +1904,13 @@ var BackupManager = class {
             {
               type: "put",
               key: `${CHANGELOG_PREFIX}${padChangeSeq(ev.seq)}`,
-              value: line
+              value: line,
             },
             {
               type: "put",
               key: CHANGELOG_SEQ_KEY,
-              value: String(ev.seq)
-            }
+              value: String(ev.seq),
+            },
           ];
           if (ev.op === "delete") {
             ops.push({ type: "del", key: docKey });
@@ -1869,7 +1924,7 @@ var BackupManager = class {
       const integrity = stagingEngine.verifyIntegrity();
       if (!integrity.ok) {
         throw new KitBackupError(
-          `Restored database failed integrity verification: ${integrity.error}`
+          `Restored database failed integrity verification: ${integrity.error}`,
         );
       }
       stagingEngine.close();
@@ -1884,7 +1939,11 @@ var BackupManager = class {
           fs3.rmSync(rollbackPath, { recursive: true, force: true });
         }
       } catch (swapErr) {
-        if (hadExisting && fs3.existsSync(rollbackPath) && !fs3.existsSync(targetAbs)) {
+        if (
+          hadExisting &&
+          fs3.existsSync(rollbackPath) &&
+          !fs3.existsSync(targetAbs)
+        ) {
           fs3.renameSync(rollbackPath, targetAbs);
         }
         throw swapErr;
@@ -1900,34 +1959,34 @@ var BackupManager = class {
         {
           appliedBackups: chain.map((c) => c.manifest.backupId),
           entriesRestored,
-          eventsReplayed
+          eventsReplayed,
         },
-        targetAbs
+        targetAbs,
       );
       return {
         restoredTo: targetAbs,
         appliedBackups: chain.map((c) => c.manifest.backupId),
         entriesRestored,
         eventsReplayed,
-        durationMs
+        durationMs,
       };
     } catch (err) {
       try {
         if (stagingEngine.isOpen()) stagingEngine.close();
-      } catch {
-      }
+      } catch {}
       try {
         if (fs3.existsSync(stagingPath)) {
           fs3.rmSync(stagingPath, { recursive: true, force: true });
         }
-      } catch {
-      }
-      this.host.getAuditLogger?.().record(
-        "backup.restore",
-        "failure",
-        { error: err instanceof Error ? err.message : String(err) },
-        targetAbs
-      );
+      } catch {}
+      this.host
+        .getAuditLogger?.()
+        .record(
+          "backup.restore",
+          "failure",
+          { error: err instanceof Error ? err.message : String(err) },
+          targetAbs,
+        );
       throw err;
     }
   }
@@ -1950,25 +2009,25 @@ function validateObjectBackupConfig(cfg) {
   if (provider === "mongodb" || provider === "postgresql") {
     throw new KitDBError(
       `Invalid object storage backup provider "${provider}": binary object backups must use "filesystem", "gcs", or "s3" \u2014 never MongoDB or PostgreSQL.`,
-      "KITDB_INVALID_OBJECT_BACKUP_PROVIDER"
+      "KITDB_INVALID_OBJECT_BACKUP_PROVIDER",
     );
   }
   if (!["filesystem", "gcs", "s3"].includes(provider)) {
     throw new KitDBError(
       `Unsupported object storage backup provider "${provider}". Allowed: "filesystem", "gcs", "s3".`,
-      "KITDB_INVALID_OBJECT_BACKUP_PROVIDER"
+      "KITDB_INVALID_OBJECT_BACKUP_PROVIDER",
     );
   }
   if (provider === "filesystem" && !cfg.path) {
     throw new KitDBError(
       'Object storage filesystem backup requires "path".',
-      "KITDB_INVALID_CONFIG"
+      "KITDB_INVALID_CONFIG",
     );
   }
   if ((provider === "gcs" || provider === "s3") && !cfg.bucket) {
     throw new KitDBError(
       `Object storage "${provider}" backup requires "bucket".`,
-      "KITDB_INVALID_CONFIG"
+      "KITDB_INVALID_CONFIG",
     );
   }
 }
@@ -2012,7 +2071,9 @@ var CloudObjectBackupDestination = class {
   client = null;
   constructor(config) {
     if (config.provider !== "gcs" && config.provider !== "s3") {
-      throw new KitBackupError("CloudObjectBackupDestination requires gcs or s3");
+      throw new KitBackupError(
+        "CloudObjectBackupDestination requires gcs or s3",
+      );
     }
     this.provider = config.provider;
     this.config = config;
@@ -2022,7 +2083,9 @@ var CloudObjectBackupDestination = class {
   }
   fullKey(relKey) {
     const clean = relKey.replace(/\\/g, "/").replace(/^\/+/, "");
-    return this.config.prefix ? `${this.config.prefix.replace(/\/+$/, "")}/${clean}` : clean;
+    return this.config.prefix
+      ? `${this.config.prefix.replace(/\/+$/, "")}/${clean}`
+      : clean;
   }
   async ensureClient() {
     if (this.client) return this.client;
@@ -2030,7 +2093,9 @@ var CloudObjectBackupDestination = class {
       try {
         const modName = "@google-cloud/storage";
         const gcsMod = await import(modName);
-        const storage = new gcsMod.Storage({ projectId: this.config.projectId });
+        const storage = new gcsMod.Storage({
+          projectId: this.config.projectId,
+        });
         const bucket = storage.bucket(this.config.bucket);
         this.client = {
           async putObject(key, data, metadata) {
@@ -2044,12 +2109,12 @@ var CloudObjectBackupDestination = class {
           },
           async deleteObject(key) {
             await bucket.file(key).delete({ ignoreNotFound: true });
-          }
+          },
         };
         return this.client;
       } catch (err) {
         throw new KitBackupError(
-          `Failed to load/connect GCS client ("@google-cloud/storage"): ${err instanceof Error ? err.message : String(err)}`
+          `Failed to load/connect GCS client ("@google-cloud/storage"): ${err instanceof Error ? err.message : String(err)}`,
         );
       }
     }
@@ -2058,7 +2123,7 @@ var CloudObjectBackupDestination = class {
       const s3Mod = await import(modName);
       const s3 = new s3Mod.S3Client({
         region: this.config.region ?? "us-east-1",
-        endpoint: this.config.endpoint
+        endpoint: this.config.endpoint,
       });
       const bucketName = this.config.bucket;
       this.client = {
@@ -2068,14 +2133,14 @@ var CloudObjectBackupDestination = class {
               Bucket: bucketName,
               Key: key,
               Body: data,
-              Metadata: metadata
-            })
+              Metadata: metadata,
+            }),
           );
         },
         async getObject(key) {
           try {
             const res = await s3.send(
-              new s3Mod.GetObjectCommand({ Bucket: bucketName, Key: key })
+              new s3Mod.GetObjectCommand({ Bucket: bucketName, Key: key }),
             );
             if (!res.Body) return null;
             return Buffer.from(await res.Body.transformToByteArray());
@@ -2085,14 +2150,14 @@ var CloudObjectBackupDestination = class {
         },
         async deleteObject(key) {
           await s3.send(
-            new s3Mod.DeleteObjectCommand({ Bucket: bucketName, Key: key })
+            new s3Mod.DeleteObjectCommand({ Bucket: bucketName, Key: key }),
           );
-        }
+        },
       };
       return this.client;
     } catch (err) {
       throw new KitBackupError(
-        `Failed to load/connect S3 client ("@aws-sdk/client-s3"): ${err instanceof Error ? err.message : String(err)}`
+        `Failed to load/connect S3 client ("@aws-sdk/client-s3"): ${err instanceof Error ? err.message : String(err)}`,
       );
     }
   }
@@ -2154,7 +2219,10 @@ var ManagedDatabaseBackupService = class {
     this.manager = manager;
     this.dbName = path5.basename(path5.resolve(dbLocation)) || "kitdb";
     this.config = config;
-    this.localStagingRoot = config.provider === "filesystem" ? path5.resolve(config.path ?? deriveAutoBackupPath(dbLocation)) : path5.join(path5.resolve(dbLocation), ".kitdb_backup_staging");
+    this.localStagingRoot =
+      config.provider === "filesystem"
+        ? path5.resolve(config.path ?? deriveAutoBackupPath(dbLocation))
+        : path5.join(path5.resolve(dbLocation), ".kitdb_backup_staging");
   }
   getDestinationSummary() {
     switch (this.config.provider) {
@@ -2164,17 +2232,17 @@ var ManagedDatabaseBackupService = class {
       case "s3":
         return {
           provider: this.config.provider,
-          target: `${this.config.provider}://${this.config.bucket}/${this.config.prefix ?? this.dbName}`
+          target: `${this.config.provider}://${this.config.bucket}/${this.config.prefix ?? this.dbName}`,
         };
       case "mongodb":
         return {
           provider: "mongodb",
-          target: `${this.config.database ?? "kitdb_backups"}/${this.dbName}`
+          target: `${this.config.database ?? "kitdb_backups"}/${this.dbName}`,
         };
       case "postgresql":
         return {
           provider: "postgresql",
-          target: `${this.config.schema ?? "kitdb_backups"}.${this.dbName}`
+          target: `${this.config.schema ?? "kitdb_backups"}.${this.dbName}`,
         };
     }
   }
@@ -2189,7 +2257,7 @@ var ManagedDatabaseBackupService = class {
     if (!cap.ok) {
       throw new KitBackupError(
         `Insufficient disk space at backup destination (${cap.freeBytes ?? 0} bytes available, requires ${minFree})`,
-        "KITDB_BACKUP_DISK_FULL"
+        "KITDB_BACKUP_DISK_FULL",
       );
     }
     const snapshotsDir = path5.join(this.localStagingRoot, "snapshots");
@@ -2198,7 +2266,7 @@ var ManagedDatabaseBackupService = class {
       destination: snapshotsDir,
       type: options?.type ?? "full",
       compress: this.config.compress ?? "gzip",
-      encryption
+      encryption,
     });
     const createdDir = path5.join(snapshotsDir, manifest.backupId);
     const verified = this.manager.verifyBackup(createdDir, { encryption });
@@ -2206,24 +2274,33 @@ var ManagedDatabaseBackupService = class {
       fs5.rmSync(createdDir, { recursive: true, force: true });
       throw new KitBackupError(
         `Snapshot failed verification before promotion: ${verified.error}`,
-        "KITDB_BACKUP_INVALID"
+        "KITDB_BACKUP_INVALID",
       );
     }
     const snapshotName = formatSnapshotDirName(new Date(manifest.createdAt));
     if (this.config.provider === "filesystem") {
       const namedDir = path5.join(snapshotsDir, snapshotName);
       fs5.renameSync(createdDir, namedDir);
-      const latestTmp = path5.join(this.localStagingRoot, `latest.${crypto5.randomBytes(3).toString("hex")}.tmp`);
+      const latestTmp = path5.join(
+        this.localStagingRoot,
+        `latest.${crypto5.randomBytes(3).toString("hex")}.tmp`,
+      );
       const latestDir = path5.join(this.localStagingRoot, "latest");
-      const latestOld = path5.join(this.localStagingRoot, `latest.old.${crypto5.randomBytes(3).toString("hex")}.tmp`);
+      const latestOld = path5.join(
+        this.localStagingRoot,
+        `latest.old.${crypto5.randomBytes(3).toString("hex")}.tmp`,
+      );
       fs5.cpSync(namedDir, latestTmp, { recursive: true });
       if (fs5.existsSync(latestDir)) fs5.renameSync(latestDir, latestOld);
       fs5.renameSync(latestTmp, latestDir);
-      if (fs5.existsSync(latestOld)) fs5.rmSync(latestOld, { recursive: true, force: true });
+      if (fs5.existsSync(latestOld))
+        fs5.rmSync(latestOld, { recursive: true, force: true });
       this.updateRootIndex(snapshotName, manifest, namedDir);
       return { manifest, snapshotDir: namedDir };
     }
-    const payloadBuf = fs5.readFileSync(path5.join(createdDir, manifest.payloadFile));
+    const payloadBuf = fs5.readFileSync(
+      path5.join(createdDir, manifest.payloadFile),
+    );
     let remoteKey = "";
     try {
       if (this.config.provider === "gcs" || this.config.provider === "s3") {
@@ -2234,20 +2311,31 @@ var ManagedDatabaseBackupService = class {
           region: this.config.region,
           endpoint: this.config.endpoint,
           projectId: this.config.projectId,
-          client: this.config.cloudClient
+          client: this.config.cloudClient,
         });
         remoteKey = `snapshots/${snapshotName}/${manifest.payloadFile}`;
         await dest.put(remoteKey, payloadBuf, manifest.sha256);
-        const manifestBuf = Buffer.from(JSON.stringify(manifest, null, 2), "utf8");
+        const manifestBuf = Buffer.from(
+          JSON.stringify(manifest, null, 2),
+          "utf8",
+        );
         await dest.put(
           `snapshots/${snapshotName}/manifest.json`,
           manifestBuf,
-          crypto5.createHash("sha256").update(manifestBuf).digest("hex")
+          crypto5.createHash("sha256").update(manifestBuf).digest("hex"),
         );
       } else if (this.config.provider === "mongodb") {
-        remoteKey = await this.uploadToMongo(snapshotName, manifest, payloadBuf);
+        remoteKey = await this.uploadToMongo(
+          snapshotName,
+          manifest,
+          payloadBuf,
+        );
       } else if (this.config.provider === "postgresql") {
-        remoteKey = await this.uploadToPostgres(snapshotName, manifest, payloadBuf);
+        remoteKey = await this.uploadToPostgres(
+          snapshotName,
+          manifest,
+          payloadBuf,
+        );
       }
     } finally {
       fs5.rmSync(createdDir, { recursive: true, force: true });
@@ -2261,20 +2349,17 @@ var ManagedDatabaseBackupService = class {
       provider: this.config.provider,
       latestSnapshotId: null,
       latestPath: null,
-      updatedAt: (/* @__PURE__ */ new Date()).toISOString(),
-      snapshots: []
+      updatedAt: /* @__PURE__ */ new Date().toISOString(),
+      snapshots: [],
     };
     if (fs5.existsSync(rootManifestPath)) {
       try {
-        index = JSON.parse(
-          fs5.readFileSync(rootManifestPath, "utf8")
-        );
-      } catch {
-      }
+        index = JSON.parse(fs5.readFileSync(rootManifestPath, "utf8"));
+      } catch {}
     }
     index.latestSnapshotId = snapshotId;
     index.latestPath = path5.relative(this.localStagingRoot, snapshotDir);
-    index.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
+    index.updatedAt = /* @__PURE__ */ new Date().toISOString();
     index.snapshots.push({
       snapshotId,
       backupId: manifest.backupId,
@@ -2282,7 +2367,7 @@ var ManagedDatabaseBackupService = class {
       createdAt: manifest.createdAt,
       sha256: manifest.sha256,
       entryCount: manifest.entryCount,
-      verified: true
+      verified: true,
     });
     const tmp = `${rootManifestPath}.tmp`;
     fs5.writeFileSync(tmp, JSON.stringify(index, null, 2), "utf8");
@@ -2308,7 +2393,9 @@ var ManagedDatabaseBackupService = class {
     await client.connect();
     try {
       const db = client.db(this.config.database ?? "kitdb_backups");
-      const col = db.collection(`snapshots_${this.dbName.replace(/\W+/g, "_")}`);
+      const col = db.collection(
+        `snapshots_${this.dbName.replace(/\W+/g, "_")}`,
+      );
       await col.replaceOne(
         { _id: snapshotId },
         {
@@ -2316,9 +2403,9 @@ var ManagedDatabaseBackupService = class {
           databaseName: this.dbName,
           manifest,
           payloadBase64: payload.toString("base64"),
-          createdAt: manifest.createdAt
+          createdAt: manifest.createdAt,
         },
-        { upsert: true }
+        { upsert: true },
       );
       return `${this.config.database ?? "kitdb_backups"}/${snapshotId}`;
     } finally {
@@ -2346,7 +2433,7 @@ var ManagedDatabaseBackupService = class {
           "manifest" JSONB NOT NULL,
           "payload_base64" TEXT NOT NULL,
           "created_at" TIMESTAMPTZ NOT NULL
-        )`
+        )`,
       );
       await client.query(
         `INSERT INTO "${schema}"."kitdb_snapshots" ("snapshot_id", "database_name", "manifest", "payload_base64", "created_at")
@@ -2357,16 +2444,15 @@ var ManagedDatabaseBackupService = class {
           this.dbName,
           JSON.stringify(manifest),
           payload.toString("base64"),
-          manifest.createdAt
-        ]
+          manifest.createdAt,
+        ],
       );
       await client.query("COMMIT");
       return `${schema}.kitdb_snapshots/${snapshotId}`;
     } catch (err) {
       try {
         await client.query("ROLLBACK");
-      } catch {
-      }
+      } catch {}
       throw err;
     } finally {
       client.release?.();
@@ -2383,7 +2469,7 @@ function mergeUriWithAuth(uri, auth) {
   } catch {
     throw new KitDBError(
       `Invalid database connection URI`,
-      "KITDB_INVALID_URI"
+      "KITDB_INVALID_URI",
     );
   }
   const uriHadCredentials = Boolean(parsed.username || parsed.password);
@@ -2397,15 +2483,18 @@ function validateConnectionConfig(config) {
   if (!config || typeof config !== "object" || !config.database) {
     throw new KitDBError(
       'KitDB.connect() requires a "database" configuration object',
-      "KITDB_INVALID_CONFIG"
+      "KITDB_INVALID_CONFIG",
     );
   }
   const db = config.database;
   const warnings = [];
-  if (!db.provider || !["local", "mongodb", "postgresql"].includes(db.provider)) {
+  if (
+    !db.provider ||
+    !["local", "mongodb", "postgresql"].includes(db.provider)
+  ) {
     throw new KitDBError(
       `Invalid database.provider "${String(db.provider)}". Must be "local", "mongodb", or "postgresql".`,
-      "KITDB_INVALID_PROVIDER"
+      "KITDB_INVALID_PROVIDER",
     );
   }
   let resolvedUri;
@@ -2413,39 +2502,49 @@ function validateConnectionConfig(config) {
     if (!db.path || typeof db.path !== "string") {
       throw new KitDBError(
         'database.path is required when database.provider is "local"',
-        "KITDB_INVALID_CONFIG"
+        "KITDB_INVALID_CONFIG",
       );
     }
     if (db.uri) {
       warnings.push(
-        'database.uri is not applicable when database.provider is "local" and will be ignored.'
+        'database.uri is not applicable when database.provider is "local" and will be ignored.',
       );
     }
     if (db.sync) {
-      if ((db.sync.provider === "mongodb" || db.sync.provider === "postgresql") && !db.sync.uri) {
+      if (
+        (db.sync.provider === "mongodb" || db.sync.provider === "postgresql") &&
+        !db.sync.uri
+      ) {
         throw new KitDBError(
           `database.sync.uri is required when sync.provider is "${db.sync.provider}"`,
-          "KITDB_INVALID_CONFIG"
+          "KITDB_INVALID_CONFIG",
         );
       }
       if (db.sync.provider === "filesystem" && !db.sync.path) {
         throw new KitDBError(
           'database.sync.path is required when sync.provider is "filesystem"',
-          "KITDB_INVALID_CONFIG"
+          "KITDB_INVALID_CONFIG",
         );
       }
     }
     if (db.backup) {
-      if ((db.backup.provider === "gcs" || db.backup.provider === "s3") && !db.backup.bucket) {
+      if (
+        (db.backup.provider === "gcs" || db.backup.provider === "s3") &&
+        !db.backup.bucket
+      ) {
         throw new KitDBError(
           `database.backup.bucket is required when backup.provider is "${db.backup.provider}"`,
-          "KITDB_INVALID_CONFIG"
+          "KITDB_INVALID_CONFIG",
         );
       }
-      if ((db.backup.provider === "mongodb" || db.backup.provider === "postgresql") && !db.backup.uri) {
+      if (
+        (db.backup.provider === "mongodb" ||
+          db.backup.provider === "postgresql") &&
+        !db.backup.uri
+      ) {
         throw new KitDBError(
           `database.backup.uri is required when backup.provider is "${db.backup.provider}"`,
-          "KITDB_INVALID_CONFIG"
+          "KITDB_INVALID_CONFIG",
         );
       }
     }
@@ -2453,29 +2552,29 @@ function validateConnectionConfig(config) {
     if (!db.uri || typeof db.uri !== "string") {
       throw new KitDBError(
         `database.uri is required when database.provider is "${db.provider}"`,
-        "KITDB_INVALID_CONFIG"
+        "KITDB_INVALID_CONFIG",
       );
     }
     if (db.path) {
       warnings.push(
-        `database.path is not applicable when database.provider is "${db.provider}" and will be ignored.`
+        `database.path is not applicable when database.provider is "${db.provider}" and will be ignored.`,
       );
     }
     if (db.sync) {
       warnings.push(
-        `database.sync is only applicable for local databases and will be ignored for provider "${db.provider}".`
+        `database.sync is only applicable for local databases and will be ignored for provider "${db.provider}".`,
       );
     }
     if (db.backup) {
       warnings.push(
-        `database.backup is only applicable for local databases and will be ignored for provider "${db.provider}".`
+        `database.backup is only applicable for local databases and will be ignored for provider "${db.provider}".`,
       );
     }
     const merged = mergeUriWithAuth(db.uri, db.auth);
     resolvedUri = merged.uri;
     if (merged.uriHadCredentials && db.auth) {
       warnings.push(
-        "Credentials were provided in both database.uri and database.auth; URI credentials take precedence."
+        "Credentials were provided in both database.uri and database.auth; URI credentials take precedence.",
       );
     }
   }
@@ -2484,7 +2583,7 @@ function validateConnectionConfig(config) {
     if (!["local", "gcs", "s3"].includes(sp)) {
       throw new KitDBError(
         `Invalid storage.provider "${sp}". Allowed: "local", "gcs", "s3".`,
-        "KITDB_INVALID_CONFIG"
+        "KITDB_INVALID_CONFIG",
       );
     }
     if (config.storage.backup) {
@@ -2505,7 +2604,14 @@ var Decimal128 = class _Decimal128 {
       this.scale = value.scale;
       return;
     }
-    const raw = typeof value === "bigint" ? value.toString() : typeof value === "number" ? Number.isFinite(value) ? value.toString() : "" : String(value).trim();
+    const raw =
+      typeof value === "bigint"
+        ? value.toString()
+        : typeof value === "number"
+          ? Number.isFinite(value)
+            ? value.toString()
+            : ""
+          : String(value).trim();
     if (!DECIMAL_RE.test(raw)) {
       throw new Error(`Invalid Decimal128 value: "${String(value)}"`);
     }
@@ -2550,7 +2656,9 @@ var Decimal128 = class _Decimal128 {
     }
     const intPart = s.slice(0, s.length - scale);
     const fracPart = s.slice(s.length - scale);
-    return new _Decimal128(`${neg && abs !== 0n ? "-" : ""}${intPart}.${fracPart}`);
+    return new _Decimal128(
+      `${neg && abs !== 0n ? "-" : ""}${intPart}.${fracPart}`,
+    );
   }
   add(other) {
     const b = other instanceof _Decimal128 ? other : new _Decimal128(other);
@@ -2566,7 +2674,7 @@ var Decimal128 = class _Decimal128 {
     const b = other instanceof _Decimal128 ? other : new _Decimal128(other);
     return _Decimal128.fromUnscaled(
       this.unscaled * b.unscaled,
-      this.scale + b.scale
+      this.scale + b.scale,
     );
   }
   div(other, precision = 6) {
@@ -2575,7 +2683,7 @@ var Decimal128 = class _Decimal128 {
       throw new Error("Decimal128 division by zero");
     }
     const factor = 10n ** BigInt(precision + b.scale);
-    const scaled = this.unscaled * factor / b.unscaled;
+    const scaled = (this.unscaled * factor) / b.unscaled;
     return _Decimal128.fromUnscaled(scaled, this.scale + precision);
   }
   cmp(other) {
@@ -2663,7 +2771,7 @@ var ObjectId = class _ObjectId {
     const seconds = Math.floor(Date.now() / 1e3) >>> 0;
     buf.writeUInt32BE(seconds, 0);
     PROCESS_RANDOM.copy(buf, 4);
-    counter = counter + 1 & 16777215;
+    counter = (counter + 1) & 16777215;
     buf.writeUIntBE(counter, 9, 3);
     return buf.toString("hex");
   }
@@ -2722,7 +2830,9 @@ function getByPath(obj, dotPath) {
         current = current[idx];
       } else {
         const rest = parts.slice(i).join(".");
-        return current.map((item) => getByPath(item, rest)).filter((v) => v !== void 0);
+        return current
+          .map((item) => getByPath(item, rest))
+          .filter((v) => v !== void 0);
       }
     } else if (typeof current === "object") {
       current = current[key];
@@ -2787,21 +2897,14 @@ function valuesEqual(a, b) {
     const ka = Object.keys(na);
     const kb = Object.keys(nb);
     if (ka.length !== kb.length) return false;
-    return ka.every(
-      (k) => valuesEqual(
-        na[k],
-        nb[k]
-      )
-    );
+    return ka.every((k) => valuesEqual(na[k], nb[k]));
   }
   return false;
 }
 function compareValues(a, b) {
   if (a instanceof Decimal128 || b instanceof Decimal128) {
     if (Decimal128.isValid(a) && Decimal128.isValid(b)) {
-      return new Decimal128(a).cmp(
-        b
-      );
+      return new Decimal128(a).cmp(b);
     }
   }
   if (typeof a === "bigint" && typeof b === "bigint") {
@@ -2824,16 +2927,31 @@ function compareValues(a, b) {
   return sa < sb ? -1 : sa > sb ? 1 : 0;
 }
 function isOperatorObject(val) {
-  if (val === null || typeof val !== "object" || Array.isArray(val) || val instanceof Date || val instanceof RegExp || val instanceof ObjectId || val instanceof Decimal128 || Buffer.isBuffer(val)) {
+  if (
+    val === null ||
+    typeof val !== "object" ||
+    Array.isArray(val) ||
+    val instanceof Date ||
+    val instanceof RegExp ||
+    val instanceof ObjectId ||
+    val instanceof Decimal128 ||
+    Buffer.isBuffer(val)
+  ) {
     return false;
   }
   const keys = Object.keys(val);
   return keys.length > 0 && keys.every((k) => k.startsWith("$"));
 }
 function matchRegex(val, pattern, flags) {
-  const re = pattern instanceof RegExp ? flags ? new RegExp(pattern.source, flags) : pattern : new RegExp(pattern, flags);
+  const re =
+    pattern instanceof RegExp
+      ? flags
+        ? new RegExp(pattern.source, flags)
+        : pattern
+      : new RegExp(pattern, flags);
   if (typeof val === "string") return re.test(val);
-  if (Array.isArray(val)) return val.some((item) => typeof item === "string" && re.test(item));
+  if (Array.isArray(val))
+    return val.some((item) => typeof item === "string" && re.test(item));
   return false;
 }
 function matchCondition(fieldVal, cond) {
@@ -2846,7 +2964,10 @@ function matchCondition(fieldVal, cond) {
       switch (op) {
         case "$eq":
           if (Array.isArray(fieldVal)) {
-            if (!valuesEqual(fieldVal, operand) && !fieldVal.some((v) => valuesEqual(v, operand))) {
+            if (
+              !valuesEqual(fieldVal, operand) &&
+              !fieldVal.some((v) => valuesEqual(v, operand))
+            ) {
               return false;
             }
           } else if (!valuesEqual(fieldVal, operand)) {
@@ -2855,7 +2976,10 @@ function matchCondition(fieldVal, cond) {
           break;
         case "$ne":
           if (Array.isArray(fieldVal)) {
-            if (valuesEqual(fieldVal, operand) || fieldVal.some((v) => valuesEqual(v, operand))) {
+            if (
+              valuesEqual(fieldVal, operand) ||
+              fieldVal.some((v) => valuesEqual(v, operand))
+            ) {
               return false;
             }
           } else if (valuesEqual(fieldVal, operand)) {
@@ -2863,34 +2987,54 @@ function matchCondition(fieldVal, cond) {
           }
           break;
         case "$gt":
-          if (fieldVal === void 0 || fieldVal === null || compareValues(fieldVal, operand) <= 0) {
+          if (
+            fieldVal === void 0 ||
+            fieldVal === null ||
+            compareValues(fieldVal, operand) <= 0
+          ) {
             return false;
           }
           break;
         case "$gte":
-          if (fieldVal === void 0 || fieldVal === null || compareValues(fieldVal, operand) < 0) {
+          if (
+            fieldVal === void 0 ||
+            fieldVal === null ||
+            compareValues(fieldVal, operand) < 0
+          ) {
             return false;
           }
           break;
         case "$lt":
-          if (fieldVal === void 0 || fieldVal === null || compareValues(fieldVal, operand) >= 0) {
+          if (
+            fieldVal === void 0 ||
+            fieldVal === null ||
+            compareValues(fieldVal, operand) >= 0
+          ) {
             return false;
           }
           break;
         case "$lte":
-          if (fieldVal === void 0 || fieldVal === null || compareValues(fieldVal, operand) > 0) {
+          if (
+            fieldVal === void 0 ||
+            fieldVal === null ||
+            compareValues(fieldVal, operand) > 0
+          ) {
             return false;
           }
           break;
         case "$in": {
           if (!Array.isArray(operand)) return false;
-          const matchIn = Array.isArray(fieldVal) ? fieldVal.some((el) => operand.some((o) => valuesEqual(el, o))) : operand.some((o) => valuesEqual(fieldVal, o));
+          const matchIn = Array.isArray(fieldVal)
+            ? fieldVal.some((el) => operand.some((o) => valuesEqual(el, o)))
+            : operand.some((o) => valuesEqual(fieldVal, o));
           if (!matchIn) return false;
           break;
         }
         case "$nin": {
           if (!Array.isArray(operand)) return false;
-          const matchIn = Array.isArray(fieldVal) ? fieldVal.some((el) => operand.some((o) => valuesEqual(el, o))) : operand.some((o) => valuesEqual(fieldVal, o));
+          const matchIn = Array.isArray(fieldVal)
+            ? fieldVal.some((el) => operand.some((o) => valuesEqual(el, o)))
+            : operand.some((o) => valuesEqual(fieldVal, o));
           if (matchIn) return false;
           break;
         }
@@ -2900,7 +3044,8 @@ function matchCondition(fieldVal, cond) {
           break;
         }
         case "$regex": {
-          const flags = typeof cond.$options === "string" ? cond.$options : void 0;
+          const flags =
+            typeof cond.$options === "string" ? cond.$options : void 0;
           if (!matchRegex(fieldVal, operand, flags)) {
             return false;
           }
@@ -2911,25 +3056,43 @@ function matchCondition(fieldVal, cond) {
           break;
         case "$all":
           if (!Array.isArray(fieldVal) || !Array.isArray(operand)) return false;
-          if (!operand.every((req) => fieldVal.some((el) => valuesEqual(el, req)))) {
+          if (
+            !operand.every((req) => fieldVal.some((el) => valuesEqual(el, req)))
+          ) {
             return false;
           }
           break;
         case "$size":
-          if (!Array.isArray(fieldVal) || fieldVal.length !== operand) return false;
+          if (!Array.isArray(fieldVal) || fieldVal.length !== operand)
+            return false;
           break;
         case "$elemMatch":
-          if (!Array.isArray(fieldVal) || typeof operand !== "object" || operand === null) {
+          if (
+            !Array.isArray(fieldVal) ||
+            typeof operand !== "object" ||
+            operand === null
+          ) {
             return false;
           }
-          if (!fieldVal.some(
-            (el) => typeof el === "object" && el !== null ? matchesFilter(el, operand) : matchCondition(el, operand)
-          )) {
+          if (
+            !fieldVal.some((el) =>
+              typeof el === "object" && el !== null
+                ? matchesFilter(el, operand)
+                : matchCondition(el, operand),
+            )
+          ) {
             return false;
           }
           break;
         case "$type": {
-          const actual = fieldVal === null ? "null" : Array.isArray(fieldVal) ? "array" : fieldVal instanceof Date ? "date" : typeof fieldVal;
+          const actual =
+            fieldVal === null
+              ? "null"
+              : Array.isArray(fieldVal)
+                ? "array"
+                : fieldVal instanceof Date
+                  ? "date"
+                  : typeof fieldVal;
           if (actual !== operand) return false;
           break;
         }
@@ -2972,11 +3135,15 @@ function matchesFilter(doc, filter) {
 function parseSortSpec(sort) {
   if (!sort) return [];
   if (typeof sort === "string") {
-    return sort.trim().split(/\s+/).filter(Boolean).map((token) => {
-      if (token.startsWith("-")) return [token.slice(1), -1];
-      if (token.startsWith("+")) return [token.slice(1), 1];
-      return [token, 1];
-    });
+    return sort
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((token) => {
+        if (token.startsWith("-")) return [token.slice(1), -1];
+        if (token.startsWith("+")) return [token.slice(1), 1];
+        return [token, 1];
+      });
   }
   return Object.entries(sort).map(([k, dir]) => {
     const num = dir === -1 || dir === "desc" || dir === "descending" ? -1 : 1;
@@ -3068,7 +3235,7 @@ var INTERNAL_KEYS = /* @__PURE__ */ new Set([
   "$__original",
   "$__modified",
   "$__isNew",
-  "$locals"
+  "$locals",
 ]);
 var KitDocument = class {
   $__adapter;
@@ -3085,7 +3252,10 @@ var KitDocument = class {
     this.$__modified = /* @__PURE__ */ new Set();
     this.$__data = structuredCloneDoc(data);
     const meta = this.$__schema.getMetadata();
-    if (meta.hasId && (this.$__data._id === void 0 || this.$__data._id === null)) {
+    if (
+      meta.hasId &&
+      (this.$__data._id === void 0 || this.$__data._id === null)
+    ) {
       this.$__data._id = new ObjectId().toHexString();
     } else if (this.$__data._id instanceof ObjectId) {
       this.$__data._id = this.$__data._id.toHexString();
@@ -3101,13 +3271,15 @@ var KitDocument = class {
         value: fn,
         writable: true,
         enumerable: false,
-        configurable: true
+        configurable: true,
       });
     }
     return new Proxy(this, {
       get(target, prop, receiver) {
         if (typeof prop === "symbol") {
-          if (prop === /* @__PURE__ */ Symbol.for("nodejs.util.inspect.custom")) {
+          if (
+            prop === /* @__PURE__ */ Symbol.for("nodejs.util.inspect.custom")
+          ) {
             return () => target.toObject({ virtuals: false });
           }
           return Reflect.get(target, prop, receiver);
@@ -3120,7 +3292,9 @@ var KitDocument = class {
           return val;
         }
         if (prop === "id" && target.$__schema.options.id !== false) {
-          return target.$__data._id !== void 0 ? String(target.$__data._id) : void 0;
+          return target.$__data._id !== void 0
+            ? String(target.$__data._id)
+            : void 0;
         }
         const virt = target.$__schema.virtuals[prop];
         if (virt && virt.getters.length > 0) {
@@ -3162,7 +3336,8 @@ var KitDocument = class {
         if (typeof prop === "string") {
           if (prop in target.$__data) return true;
           if (prop in target.$__schema.virtuals) return true;
-          if (prop === "id" && target.$__schema.options.id !== false) return true;
+          if (prop === "id" && target.$__schema.options.id !== false)
+            return true;
         }
         return Reflect.has(target, prop);
       },
@@ -3175,11 +3350,11 @@ var KitDocument = class {
             enumerable: true,
             configurable: true,
             writable: true,
-            value: target.$__data[prop]
+            value: target.$__data[prop],
           };
         }
         return Reflect.getOwnPropertyDescriptor(target, prop);
-      }
+      },
     });
   }
   get isNew() {
@@ -3223,7 +3398,7 @@ var KitDocument = class {
   validateSync() {
     const parsed = this.$__schema.validateSync(
       this.$__data,
-      this.$__adapter.modelName
+      this.$__adapter.modelName,
     );
     this.$__data = parsed;
   }
@@ -3234,7 +3409,7 @@ var KitDocument = class {
     await this.$__schema.runPreHooks("validate", this);
     const parsed = await this.$__schema.validate(
       this.$__data,
-      this.$__adapter.modelName
+      this.$__adapter.modelName,
     );
     this.$__data = parsed;
     await this.$__schema.runPostHooks("validate", this, this);
@@ -3256,12 +3431,20 @@ var KitDocument = class {
    * Populate referenced Model documents in-place.
    */
   async populate(pathOrOption, select) {
-    const opts = typeof pathOrOption === "string" ? pathOrOption.trim().split(/\s+/).filter(Boolean).map((p) => ({ path: p, select })) : [pathOrOption];
+    const opts =
+      typeof pathOrOption === "string"
+        ? pathOrOption
+            .trim()
+            .split(/\s+/)
+            .filter(Boolean)
+            .map((p) => ({ path: p, select }))
+        : [pathOrOption];
     this.$__data = await this.$__adapter.populateDocument(this.$__data, opts);
     return this;
   }
   toObject(options) {
-    const useVirtuals = options?.virtuals ?? this.$__schema.options.toObject?.virtuals ?? false;
+    const useVirtuals =
+      options?.virtuals ?? this.$__schema.options.toObject?.virtuals ?? false;
     const obj = structuredCloneDoc(this.$__data);
     if (useVirtuals) {
       if (this.$__schema.options.id !== false && obj._id !== void 0) {
@@ -3276,7 +3459,8 @@ var KitDocument = class {
     return obj;
   }
   toJSON(options) {
-    const useVirtuals = options?.virtuals ?? this.$__schema.options.toJSON?.virtuals ?? false;
+    const useVirtuals =
+      options?.virtuals ?? this.$__schema.options.toJSON?.virtuals ?? false;
     return this.toObject({ virtuals: useVirtuals });
   }
 };
@@ -3317,8 +3501,12 @@ var MigrationManager = class {
     const col = model2 ? model2.collectionName : modelName.toLowerCase();
     this.getEngine().put(
       `${SCHEMA_META_PREFIX}${col}`,
-      JSON.stringify({ model: modelName, version, updatedAt: (/* @__PURE__ */ new Date()).toISOString() }),
-      true
+      JSON.stringify({
+        model: modelName,
+        version,
+        updatedAt: /* @__PURE__ */ new Date().toISOString(),
+      }),
+      true,
     );
   }
   /**
@@ -3327,29 +3515,36 @@ var MigrationManager = class {
   async migrate(modelName, targetVersion) {
     const model2 = this.getModel(modelName);
     if (!model2) {
-      throw new KitDBError(`Model "${modelName}" is not registered`, "KITDB_MISSING_MODEL");
+      throw new KitDBError(
+        `Model "${modelName}" is not registered`,
+        "KITDB_MISSING_MODEL",
+      );
     }
     const startVersion = this.getStoredVersion(modelName);
-    const desiredVersion = targetVersion ?? model2.schema.options.schemaVersion ?? startVersion;
+    const desiredVersion =
+      targetVersion ?? model2.schema.options.schemaVersion ?? startVersion;
     if (desiredVersion <= startVersion) {
       return {
         model: modelName,
         fromVersion: startVersion,
         toVersion: startVersion,
         migratedDocuments: 0,
-        appliedSteps: 0
+        appliedSteps: 0,
       };
     }
     const chain = [];
     let cursor = startVersion;
     while (cursor < desiredVersion) {
       const step = this.migrations.find(
-        (m) => m.model === modelName && m.fromVersion === cursor && m.toVersion > cursor
+        (m) =>
+          m.model === modelName &&
+          m.fromVersion === cursor &&
+          m.toVersion > cursor,
       );
       if (!step) {
         throw new KitDBError(
           `No migration path found for model "${modelName}" from version ${cursor} to ${desiredVersion}`,
-          "KITDB_MIGRATION_MISSING"
+          "KITDB_MIGRATION_MISSING",
         );
       }
       chain.push(step);
@@ -3357,17 +3552,17 @@ var MigrationManager = class {
     }
     let migratedCount = 0;
     await this.txManager.withTransaction(async (session) => {
-      const docs = await model2.find({}, void 0, { lean: true, session }).exec();
+      const docs = await model2
+        .find({}, void 0, { lean: true, session })
+        .exec();
       for (const rawDoc of docs) {
         let transformed = { ...rawDoc };
         for (const step of chain) {
           transformed = await step.up(transformed);
         }
-        await model2.replaceOne(
-          { _id: transformed._id },
-          transformed,
-          { session }
-        );
+        await model2.replaceOne({ _id: transformed._id }, transformed, {
+          session,
+        });
         migratedCount++;
       }
     });
@@ -3378,7 +3573,7 @@ var MigrationManager = class {
       fromVersion: startVersion,
       toVersion: cursor,
       migratedDocuments: migratedCount,
-      appliedSteps: chain.length
+      appliedSteps: chain.length,
     };
   }
   /**
@@ -3387,7 +3582,10 @@ var MigrationManager = class {
   async rollback(modelName, targetVersion) {
     const model2 = this.getModel(modelName);
     if (!model2) {
-      throw new KitDBError(`Model "${modelName}" is not registered`, "KITDB_MISSING_MODEL");
+      throw new KitDBError(
+        `Model "${modelName}" is not registered`,
+        "KITDB_MISSING_MODEL",
+      );
     }
     const startVersion = this.getStoredVersion(modelName);
     if (targetVersion >= startVersion) {
@@ -3396,19 +3594,22 @@ var MigrationManager = class {
         fromVersion: startVersion,
         toVersion: startVersion,
         migratedDocuments: 0,
-        appliedSteps: 0
+        appliedSteps: 0,
       };
     }
     const chain = [];
     let cursor = startVersion;
     while (cursor > targetVersion) {
       const step = this.migrations.find(
-        (m) => m.model === modelName && m.toVersion === cursor && m.fromVersion < cursor
+        (m) =>
+          m.model === modelName &&
+          m.toVersion === cursor &&
+          m.fromVersion < cursor,
       );
       if (!step || !step.down) {
         throw new KitDBError(
           `No rollback (down) migration found for model "${modelName}" from version ${cursor}`,
-          "KITDB_MIGRATION_MISSING"
+          "KITDB_MIGRATION_MISSING",
         );
       }
       chain.push(step);
@@ -3416,17 +3617,18 @@ var MigrationManager = class {
     }
     let migratedCount = 0;
     await this.txManager.withTransaction(async (session) => {
-      const docs = await model2.find({}, void 0, { lean: true, session }).exec();
+      const docs = await model2
+        .find({}, void 0, { lean: true, session })
+        .exec();
       for (const rawDoc of docs) {
         let transformed = { ...rawDoc };
         for (const step of chain) {
           transformed = await step.down(transformed);
         }
-        await model2.replaceOne(
-          { _id: transformed._id },
-          transformed,
-          { session, runValidators: false }
-        );
+        await model2.replaceOne({ _id: transformed._id }, transformed, {
+          session,
+          runValidators: false,
+        });
         migratedCount++;
       }
     });
@@ -3437,7 +3639,7 @@ var MigrationManager = class {
       fromVersion: startVersion,
       toVersion: cursor,
       migratedDocuments: migratedCount,
-      appliedSteps: chain.length
+      appliedSteps: chain.length,
     };
   }
 };
@@ -3458,7 +3660,7 @@ var KitQuery = class {
       populates: initial?.populates ? [...initial.populates] : [],
       session: initial?.session,
       afterId: initial?.afterId,
-      beforeId: initial?.beforeId
+      beforeId: initial?.beforeId,
     };
     this.executor = executor;
   }
@@ -3474,7 +3676,13 @@ var KitQuery = class {
       throw new Error(`Call .where('field') before .${op}()`);
     }
     const existing = this.state.filter[this.activePath];
-    if (existing !== null && typeof existing === "object" && !Array.isArray(existing) && !(existing instanceof Date) && !(existing instanceof RegExp)) {
+    if (
+      existing !== null &&
+      typeof existing === "object" &&
+      !Array.isArray(existing) &&
+      !(existing instanceof Date) &&
+      !(existing instanceof RegExp)
+    ) {
       existing[op] = val;
     } else {
       this.state.filter[this.activePath] = { [op]: val };
@@ -3566,7 +3774,11 @@ var KitQuery = class {
    */
   async *cursor(batchSize = 100) {
     const res = await this.exec();
-    const list = Array.isArray(res) ? res : res !== null && res !== void 0 ? [res] : [];
+    const list = Array.isArray(res)
+      ? res
+      : res !== null && res !== void 0
+        ? [res]
+        : [];
     const step = Math.max(1, batchSize);
     for (let i = 0; i < list.length; i += step) {
       const chunk = list.slice(i, i + step);
@@ -3601,14 +3813,14 @@ function applyUpdate(doc, update, options = {}) {
   const hasOperators = entries.some(([k]) => k.startsWith("$"));
   if (!hasOperators) {
     for (const [k, v] of entries) {
-      if (k === "_id" || !options.isInsert && immutable.has(k)) continue;
+      if (k === "_id" || (!options.isInsert && immutable.has(k))) continue;
       setByPath(next, k, structuredCloneDoc(v));
     }
     return next;
   }
   for (const [op, payload] of entries) {
     if (!op.startsWith("$")) {
-      if (op === "_id" || !options.isInsert && immutable.has(op)) continue;
+      if (op === "_id" || (!options.isInsert && immutable.has(op))) continue;
       setByPath(next, op, structuredCloneDoc(payload));
       continue;
     }
@@ -3617,7 +3829,7 @@ function applyUpdate(doc, update, options = {}) {
     switch (op) {
       case "$set":
         for (const [k, v] of Object.entries(fields)) {
-          if (k === "_id" || !options.isInsert && immutable.has(k)) continue;
+          if (k === "_id" || (!options.isInsert && immutable.has(k))) continue;
           setByPath(next, k, structuredCloneDoc(v));
         }
         break;
@@ -3630,7 +3842,7 @@ function applyUpdate(doc, update, options = {}) {
         break;
       case "$unset":
         for (const k of Object.keys(fields)) {
-          if (k === "_id" || !options.isInsert && immutable.has(k)) continue;
+          if (k === "_id" || (!options.isInsert && immutable.has(k))) continue;
           deleteByPath(next, k);
         }
         break;
@@ -3684,12 +3896,13 @@ function applyUpdate(doc, update, options = {}) {
         for (const [k, spec] of Object.entries(fields)) {
           const curr = getByPath(next, k);
           const arr = Array.isArray(curr) ? [...curr] : [];
-          if (spec !== null && typeof spec === "object" && "$each" in spec && Array.isArray(spec.$each)) {
-            arr.push(
-              ...spec.$each.map(
-                (x) => structuredCloneDoc(x)
-              )
-            );
+          if (
+            spec !== null &&
+            typeof spec === "object" &&
+            "$each" in spec &&
+            Array.isArray(spec.$each)
+          ) {
+            arr.push(...spec.$each.map((x) => structuredCloneDoc(x)));
           } else {
             arr.push(structuredCloneDoc(spec));
           }
@@ -3700,7 +3913,13 @@ function applyUpdate(doc, update, options = {}) {
         for (const [k, spec] of Object.entries(fields)) {
           const curr = getByPath(next, k);
           const arr = Array.isArray(curr) ? [...curr] : [];
-          const items = spec !== null && typeof spec === "object" && "$each" in spec && Array.isArray(spec.$each) ? spec.$each : [spec];
+          const items =
+            spec !== null &&
+            typeof spec === "object" &&
+            "$each" in spec &&
+            Array.isArray(spec.$each)
+              ? spec.$each
+              : [spec];
           for (const item of items) {
             if (!arr.some((el) => valuesEqual(el, item))) {
               arr.push(structuredCloneDoc(item));
@@ -3752,8 +3971,9 @@ function encodeIndexValue(val) {
   return `J:${JSON.stringify(val)}`;
 }
 function serializeDoc(doc) {
-  return JSON.stringify(doc, function(key, val) {
-    const raw = this !== null && typeof this === "object" && key !== "" ? this[key] : val;
+  return JSON.stringify(doc, function (key, val) {
+    const raw =
+      this !== null && typeof this === "object" && key !== "" ? this[key] : val;
     if (raw instanceof Date) {
       return { __kitType: "Date", v: raw.toISOString() };
     }
@@ -3793,8 +4013,8 @@ function reviveSpecialTypes(value, datePaths, bufferPaths, currentPath = "") {
     return out;
   }
   if (Array.isArray(value)) {
-    return value.map(
-      (item) => reviveSpecialTypes(item, datePaths, bufferPaths, `${currentPath}[]`)
+    return value.map((item) =>
+      reviveSpecialTypes(item, datePaths, bufferPaths, `${currentPath}[]`),
     );
   }
   if (typeof value === "string" && datePaths.has(currentPath)) {
@@ -3803,26 +4023,39 @@ function reviveSpecialTypes(value, datePaths, bufferPaths, currentPath = "") {
   }
   return value;
 }
-function deserializeDoc(raw, datePaths = /* @__PURE__ */ new Set(), bufferPaths = /* @__PURE__ */ new Set()) {
+function deserializeDoc(
+  raw,
+  datePaths = /* @__PURE__ */ new Set(),
+  bufferPaths = /* @__PURE__ */ new Set(),
+) {
   const parsed = JSON.parse(raw);
-  return reviveSpecialTypes(
-    parsed,
-    datePaths,
-    bufferPaths
-  );
+  return reviveSpecialTypes(parsed, datePaths, bufferPaths);
 }
 function isSimpleEqualityValue(val) {
-  return val !== void 0 && val !== null && (typeof val !== "object" || val instanceof Date || val instanceof ObjectId || val instanceof Decimal128);
+  return (
+    val !== void 0 &&
+    val !== null &&
+    (typeof val !== "object" ||
+      val instanceof Date ||
+      val instanceof ObjectId ||
+      val instanceof Decimal128)
+  );
 }
 function createModel(host, modelName, schema) {
-  const collectionName = schema.options.collection ?? pluralizeCollection(modelName);
+  const collectionName =
+    schema.options.collection ?? pluralizeCollection(modelName);
   const docPrefix = `doc:${collectionName}:`;
   const docKey = (id) => `${docPrefix}${id}`;
-  const uniqueKey = (fieldKey, encodedVal) => `idx:u:${collectionName}:${fieldKey}:${encodedVal}`;
-  const secondaryKey = (field, encodedVal, id) => `idx:s:${collectionName}:${field}:${encodedVal}:${id}`;
-  const secondaryPrefix = (field, encodedVal) => `idx:s:${collectionName}:${field}:${encodedVal}:`;
-  const compoundKey = (fieldKey, encodedVal, id) => `idx:c:${collectionName}:${fieldKey}:${encodedVal}:${id}`;
-  const compoundPrefix = (fieldKey, encodedVal) => `idx:c:${collectionName}:${fieldKey}:${encodedVal}:`;
+  const uniqueKey = (fieldKey, encodedVal) =>
+    `idx:u:${collectionName}:${fieldKey}:${encodedVal}`;
+  const secondaryKey = (field, encodedVal, id) =>
+    `idx:s:${collectionName}:${field}:${encodedVal}:${id}`;
+  const secondaryPrefix = (field, encodedVal) =>
+    `idx:s:${collectionName}:${field}:${encodedVal}:`;
+  const compoundKey = (fieldKey, encodedVal, id) =>
+    `idx:c:${collectionName}:${fieldKey}:${encodedVal}:${id}`;
+  const compoundPrefix = (fieldKey, encodedVal) =>
+    `idx:c:${collectionName}:${fieldKey}:${encodedVal}:`;
   let localIndexHits = 0;
   let localCollectionScans = 0;
   function resolveView(session) {
@@ -3833,12 +4066,12 @@ function createModel(host, modelName, schema) {
   }
   function getCompoundUniqueIndexes() {
     return schema.indexes.filter(
-      (idx) => idx.unique && Object.keys(idx.fields).length > 1
+      (idx) => idx.unique && Object.keys(idx.fields).length > 1,
     );
   }
   function getCompoundSecondaryIndexes() {
     return schema.indexes.filter(
-      (idx) => !idx.unique && Object.keys(idx.fields).length > 1
+      (idx) => !idx.unique && Object.keys(idx.fields).length > 1,
     );
   }
   function buildIndexKeys(doc, id) {
@@ -3851,7 +4084,7 @@ function createModel(host, modelName, schema) {
       unique.push({
         key: uniqueKey(field, encodeIndexValue(val)),
         fields: [field],
-        values: { [field]: val }
+        values: { [field]: val },
       });
     }
     for (const idx of getCompoundUniqueIndexes()) {
@@ -3869,7 +4102,7 @@ function createModel(host, modelName, schema) {
       unique.push({
         key: uniqueKey(fields.join("+"), parts.join("|")),
         fields,
-        values
+        values,
       });
     }
     for (const field of meta.indexedPaths) {
@@ -3918,7 +4151,7 @@ function createModel(host, modelName, schema) {
     if (!keyRing) {
       throw new KitDBError(
         `Schema defines encrypted field(s) [${meta.encryptedPaths.join(", ")}], but no encryption key or local auth vault is configured`,
-        "KITDB_CRYPTO_ERROR"
+        "KITDB_CRYPTO_ERROR",
       );
     }
     const copy = structuredCloneDoc(doc);
@@ -3934,15 +4167,23 @@ function createModel(host, modelName, schema) {
     const raw = view.get(docKey(id));
     if (raw === null) return null;
     const meta = schema.getMetadata();
-    return decryptFieldPaths(deserializeDoc(raw, meta.datePaths, meta.bufferPaths));
+    return decryptFieldPaths(
+      deserializeDoc(raw, meta.datePaths, meta.bufferPaths),
+    );
   }
   function loadCandidates(filter, view) {
     const meta = schema.getMetadata();
     if (filter && typeof filter === "object") {
-      if ("_id" in filter && (typeof filter._id === "string" || filter._id instanceof ObjectId)) {
+      if (
+        "_id" in filter &&
+        (typeof filter._id === "string" || filter._id instanceof ObjectId)
+      ) {
         localIndexHits++;
         host.recordMetric?.("indexHit");
-        const id = filter._id instanceof ObjectId ? filter._id.toHexString() : filter._id;
+        const id =
+          filter._id instanceof ObjectId
+            ? filter._id.toHexString()
+            : filter._id;
         const found = loadRawById(id, view);
         return found ? [found] : [];
       }
@@ -3964,7 +4205,7 @@ function createModel(host, modelName, schema) {
           host.recordMetric?.("indexHit");
           const parts = fields.map((f) => encodeIndexValue(filter[f]));
           const targetId = view.get(
-            uniqueKey(fields.join("+"), parts.join("|"))
+            uniqueKey(fields.join("+"), parts.join("|")),
           );
           if (targetId === null) return [];
           const found = loadRawById(targetId, view);
@@ -4009,8 +4250,10 @@ function createModel(host, modelName, schema) {
     localCollectionScans++;
     host.recordMetric?.("collectionScan");
     const entries = view.scan({ prefix: docPrefix });
-    return entries.map(
-      (e) => decryptFieldPaths(deserializeDoc(e.value, meta.datePaths, meta.bufferPaths))
+    return entries.map((e) =>
+      decryptFieldPaths(
+        deserializeDoc(e.value, meta.datePaths, meta.bufferPaths),
+      ),
     );
   }
   function persistRawDocument(newDoc, existingDoc, view, changeOrigin) {
@@ -4057,7 +4300,7 @@ function createModel(host, modelName, schema) {
         op: existingDoc ? "update" : "insert",
         docJson,
         origin: changeOrigin,
-        txId: view.txId
+        txId: view.txId,
       });
       ops.push(...clogOps);
     }
@@ -4084,7 +4327,7 @@ function createModel(host, modelName, schema) {
         docId: id,
         op: "delete",
         origin: changeOrigin,
-        txId: view.txId
+        txId: view.txId,
       });
       ops.push(...clogOps);
     }
@@ -4103,7 +4346,7 @@ function createModel(host, modelName, schema) {
       if (!targetModel) {
         throw new KitDBError(
           `Cannot populate path "${pop.path}": model "${targetModelName}" is not registered`,
-          "KITDB_MISSING_MODEL"
+          "KITDB_MISSING_MODEL",
         );
       }
       const rawRefVal = getByPath(cloned, pop.path);
@@ -4112,14 +4355,30 @@ function createModel(host, modelName, schema) {
         const populatedArr = [];
         for (const item of rawRefVal) {
           if (item === null || item === void 0) continue;
-          const refId = item instanceof ObjectId ? item.toHexString() : typeof item === "object" && "_id" in item ? String(item._id) : String(item);
-          const found = await targetModel.findById(refId, pop.select, { session }).lean().exec();
+          const refId =
+            item instanceof ObjectId
+              ? item.toHexString()
+              : typeof item === "object" && "_id" in item
+                ? String(item._id)
+                : String(item);
+          const found = await targetModel
+            .findById(refId, pop.select, { session })
+            .lean()
+            .exec();
           if (found) populatedArr.push(found);
         }
         setByPath(cloned, pop.path, populatedArr);
       } else {
-        const refId = rawRefVal instanceof ObjectId ? rawRefVal.toHexString() : typeof rawRefVal === "object" && "_id" in rawRefVal ? String(rawRefVal._id) : String(rawRefVal);
-        const found = await targetModel.findById(refId, pop.select, { session }).lean().exec();
+        const refId =
+          rawRefVal instanceof ObjectId
+            ? rawRefVal.toHexString()
+            : typeof rawRefVal === "object" && "_id" in rawRefVal
+              ? String(rawRefVal._id)
+              : String(rawRefVal);
+        const found = await targetModel
+          .findById(refId, pop.select, { session })
+          .lean()
+          .exec();
         setByPath(cloned, pop.path, found);
       }
     }
@@ -4144,7 +4403,11 @@ function createModel(host, modelName, schema) {
       if (meta.hasId && !doc.$__data._id) {
         doc.$__data._id = new ObjectId().toHexString();
       }
-      if (meta.timestamps.createdAt && isNew && !doc.$__data[meta.timestamps.createdAt]) {
+      if (
+        meta.timestamps.createdAt &&
+        isNew &&
+        !doc.$__data[meta.timestamps.createdAt]
+      ) {
         doc.$__data[meta.timestamps.createdAt] = now;
       }
       if (meta.timestamps.updatedAt) {
@@ -4153,15 +4416,19 @@ function createModel(host, modelName, schema) {
       if (meta.versionKey) {
         const currentV = doc.$__data[meta.versionKey];
         if (isNew) {
-          doc.$__data[meta.versionKey] = typeof currentV === "number" ? currentV : 0;
+          doc.$__data[meta.versionKey] =
+            typeof currentV === "number" ? currentV : 0;
         } else {
-          doc.$__data[meta.versionKey] = typeof currentV === "number" ? currentV + 1 : 1;
+          doc.$__data[meta.versionKey] =
+            typeof currentV === "number" ? currentV + 1 : 1;
         }
       }
       await doc.validate();
       await schema.runPreHooks("save", doc);
       doc.$__data = schema.validateSync(doc.$__data, modelName);
-      const existing = isNew ? null : loadRawById(String(doc.$__data._id), view);
+      const existing = isNew
+        ? null
+        : loadRawById(String(doc.$__data._id), view);
       persistRawDocument(doc.$__data, existing, view);
       doc.$__isNew = false;
       doc.$__original = structuredCloneDoc(doc.$__data);
@@ -4179,19 +4446,19 @@ function createModel(host, modelName, schema) {
       await schema.runPostHooks("deleteOne", doc, doc);
       return { deletedCount: 1 };
     },
-    populateDocument: populateSingleDoc
+    populateDocument: populateSingleDoc,
   };
   function hydrate(raw, isNew = false) {
-    return new KitDocument(
-      adapter,
-      raw,
-      isNew
-    );
+    return new KitDocument(adapter, raw, isNew);
   }
   function normalizePopulateOptions(pop) {
     if (!pop) return [];
     if (typeof pop === "string") {
-      return pop.trim().split(/\s+/).filter(Boolean).map((p) => ({ path: p }));
+      return pop
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean)
+        .map((p) => ({ path: p }));
     }
     return Array.isArray(pop) ? pop : [pop];
   }
@@ -4202,8 +4469,8 @@ function createModel(host, modelName, schema) {
     await schema.runPreHooks(hookName, state);
     const view = resolveView(state.session);
     const meta = schema.getMetadata();
-    let docs = loadCandidates(state.filter, view).filter(
-      (d) => matchesFilter(d, state.filter)
+    let docs = loadCandidates(state.filter, view).filter((d) =>
+      matchesFilter(d, state.filter),
     );
     if (state.afterId !== void 0) {
       docs = docs.filter((d) => String(d._id ?? "") > state.afterId);
@@ -4222,15 +4489,23 @@ function createModel(host, modelName, schema) {
     } else if (state.limit !== void 0 && state.limit >= 0) {
       docs = docs.slice(0, state.limit);
     }
-    docs = docs.map(
-      (d) => applyProjection(d, state.projection, meta.hiddenPaths)
+    docs = docs.map((d) =>
+      applyProjection(d, state.projection, meta.hiddenPaths),
     );
     if (state.populates.length > 0) {
       docs = await Promise.all(
-        docs.map((d) => populateSingleDoc(d, state.populates, state.session))
+        docs.map((d) => populateSingleDoc(d, state.populates, state.session)),
       );
     }
-    const result = single ? docs.length > 0 ? state.lean ? docs[0] : hydrate(docs[0], false) : null : state.lean ? docs : docs.map((d) => hydrate(d, false));
+    const result = single
+      ? docs.length > 0
+        ? state.lean
+          ? docs[0]
+          : hydrate(docs[0], false)
+        : null
+      : state.lean
+        ? docs
+        : docs.map((d) => hydrate(d, false));
     host.recordMetric?.("read", performance.now() - start);
     await schema.runPostHooks(hookName, state, result);
     return result;
@@ -4263,51 +4538,39 @@ function createModel(host, modelName, schema) {
       return await ModelClass.create(docs, options);
     }
     static find(filter = {}, projection, options) {
-      return new KitQuery(
-        filter,
-        (state) => executeFind(state, false),
-        {
-          projection,
-          sort: options?.sort,
-          limit: options?.limit,
-          skip: options?.skip,
-          lean: options?.lean ?? false,
-          populates: normalizePopulateOptions(options?.populate),
-          session: options?.session,
-          afterId: options?.afterId,
-          beforeId: options?.beforeId
-        }
-      );
+      return new KitQuery(filter, (state) => executeFind(state, false), {
+        projection,
+        sort: options?.sort,
+        limit: options?.limit,
+        skip: options?.skip,
+        lean: options?.lean ?? false,
+        populates: normalizePopulateOptions(options?.populate),
+        session: options?.session,
+        afterId: options?.afterId,
+        beforeId: options?.beforeId,
+      });
     }
     static findOne(filter = {}, projection, options) {
-      return new KitQuery(
-        filter,
-        (state) => executeFind(state, true),
-        {
-          projection,
-          sort: options?.sort,
-          skip: options?.skip,
-          lean: options?.lean ?? false,
-          populates: normalizePopulateOptions(options?.populate),
-          session: options?.session
-        }
-      );
+      return new KitQuery(filter, (state) => executeFind(state, true), {
+        projection,
+        sort: options?.sort,
+        skip: options?.skip,
+        lean: options?.lean ?? false,
+        populates: normalizePopulateOptions(options?.populate),
+        session: options?.session,
+      });
     }
     static findById(id, projection, options) {
       const normalized = id instanceof ObjectId ? id.toHexString() : id;
-      return ModelClass.findOne(
-        { _id: normalized },
-        projection,
-        options
-      );
+      return ModelClass.findOne({ _id: normalized }, projection, options);
     }
     static async updateOne(filter, update, options = {}) {
       const ctx = { filter, update, options };
       await schema.runPreHooks("updateOne", ctx);
       const view = resolveView(options.session);
       const meta = schema.getMetadata();
-      const candidates = loadCandidates(filter, view).filter(
-        (d) => matchesFilter(d, filter)
+      const candidates = loadCandidates(filter, view).filter((d) =>
+        matchesFilter(d, filter),
       );
       if (candidates.length === 0) {
         if (!options.upsert) {
@@ -4316,13 +4579,13 @@ function createModel(host, modelName, schema) {
             matchedCount: 0,
             modifiedCount: 0,
             upsertedCount: 0,
-            upsertedId: null
+            upsertedId: null,
           };
         }
         const baseDoc = extractEqualitySeedFromFilter(filter);
         const merged = applyUpdate(baseDoc, update, {
           isInsert: true,
-          immutablePaths: meta.immutablePaths
+          immutablePaths: meta.immutablePaths,
         });
         const created = hydrate(merged, true);
         await created.save({ session: options.session });
@@ -4331,7 +4594,7 @@ function createModel(host, modelName, schema) {
           matchedCount: 0,
           modifiedCount: 0,
           upsertedCount: 1,
-          upsertedId: String(created._id)
+          upsertedId: String(created._id),
         };
         await schema.runPostHooks("updateOne", ctx, res2);
         return res2;
@@ -4339,7 +4602,7 @@ function createModel(host, modelName, schema) {
       const existing = candidates[0];
       const updated = applyUpdate(existing, update, {
         isInsert: false,
-        immutablePaths: meta.immutablePaths
+        immutablePaths: meta.immutablePaths,
       });
       if (meta.timestamps.updatedAt) {
         updated[meta.timestamps.updatedAt] = /* @__PURE__ */ new Date();
@@ -4348,14 +4611,17 @@ function createModel(host, modelName, schema) {
         const curV = updated[meta.versionKey];
         updated[meta.versionKey] = typeof curV === "number" ? curV + 1 : 1;
       }
-      const validated = options.runValidators === false ? updated : schema.validateSync(updated, modelName);
+      const validated =
+        options.runValidators === false
+          ? updated
+          : schema.validateSync(updated, modelName);
       persistRawDocument(validated, existing, view);
       const res = {
         acknowledged: true,
         matchedCount: 1,
         modifiedCount: 1,
         upsertedCount: 0,
-        upsertedId: null
+        upsertedId: null,
       };
       await schema.runPostHooks("updateOne", ctx, res);
       return res;
@@ -4363,8 +4629,8 @@ function createModel(host, modelName, schema) {
     static async updateMany(filter, update, options = {}) {
       const view = resolveView(options.session);
       const meta = schema.getMetadata();
-      const matches = loadCandidates(filter, view).filter(
-        (d) => matchesFilter(d, filter)
+      const matches = loadCandidates(filter, view).filter((d) =>
+        matchesFilter(d, filter),
       );
       if (matches.length === 0) {
         if (options.upsert) {
@@ -4375,14 +4641,14 @@ function createModel(host, modelName, schema) {
           matchedCount: 0,
           modifiedCount: 0,
           upsertedCount: 0,
-          upsertedId: null
+          upsertedId: null,
         };
       }
       let modifiedCount = 0;
       for (const existing of matches) {
         const updated = applyUpdate(existing, update, {
           isInsert: false,
-          immutablePaths: meta.immutablePaths
+          immutablePaths: meta.immutablePaths,
         });
         if (meta.timestamps.updatedAt) {
           updated[meta.timestamps.updatedAt] = /* @__PURE__ */ new Date();
@@ -4391,7 +4657,10 @@ function createModel(host, modelName, schema) {
           const curV = updated[meta.versionKey];
           updated[meta.versionKey] = typeof curV === "number" ? curV + 1 : 1;
         }
-        const validated = options.runValidators === false ? updated : schema.validateSync(updated, modelName);
+        const validated =
+          options.runValidators === false
+            ? updated
+            : schema.validateSync(updated, modelName);
         persistRawDocument(validated, existing, view);
         modifiedCount++;
       }
@@ -4400,14 +4669,14 @@ function createModel(host, modelName, schema) {
         matchedCount: matches.length,
         modifiedCount,
         upsertedCount: 0,
-        upsertedId: null
+        upsertedId: null,
       };
     }
     static async replaceOne(filter, replacement, options = {}) {
       const view = resolveView(options.session);
       const meta = schema.getMetadata();
-      const matches = loadCandidates(filter, view).filter(
-        (d) => matchesFilter(d, filter)
+      const matches = loadCandidates(filter, view).filter((d) =>
+        matchesFilter(d, filter),
       );
       if (matches.length === 0) {
         if (!options.upsert) {
@@ -4416,7 +4685,7 @@ function createModel(host, modelName, schema) {
             matchedCount: 0,
             modifiedCount: 0,
             upsertedCount: 0,
-            upsertedId: null
+            upsertedId: null,
           };
         }
         const created = hydrate(replacement, true);
@@ -4426,13 +4695,13 @@ function createModel(host, modelName, schema) {
           matchedCount: 0,
           modifiedCount: 0,
           upsertedCount: 1,
-          upsertedId: String(created._id)
+          upsertedId: String(created._id),
         };
       }
       const existing = matches[0];
       const next = {
         ...structuredCloneDoc(replacement),
-        _id: existing._id
+        _id: existing._id,
       };
       if (meta.timestamps.createdAt && existing[meta.timestamps.createdAt]) {
         next[meta.timestamps.createdAt] = existing[meta.timestamps.createdAt];
@@ -4440,32 +4709,36 @@ function createModel(host, modelName, schema) {
       if (meta.timestamps.updatedAt) {
         next[meta.timestamps.updatedAt] = /* @__PURE__ */ new Date();
       }
-      const validated = options.runValidators === false ? next : schema.validateSync(next, modelName);
+      const validated =
+        options.runValidators === false
+          ? next
+          : schema.validateSync(next, modelName);
       persistRawDocument(validated, existing, view);
       return {
         acknowledged: true,
         matchedCount: 1,
         modifiedCount: 1,
         upsertedCount: 0,
-        upsertedId: null
+        upsertedId: null,
       };
     }
     static async findOneAndUpdate(filter, update, options = {}) {
       const view = resolveView(options.session);
       const meta = schema.getMetadata();
-      let matches = loadCandidates(filter, view).filter(
-        (d) => matchesFilter(d, filter)
+      let matches = loadCandidates(filter, view).filter((d) =>
+        matchesFilter(d, filter),
       );
       if (options.sort) {
         matches = sortDocuments(matches, options.sort);
       }
-      const returnNew = options.new === true || options.returnDocument === "after";
+      const returnNew =
+        options.new === true || options.returnDocument === "after";
       if (matches.length === 0) {
         if (!options.upsert) return null;
         const seed = extractEqualitySeedFromFilter(filter);
         const merged = applyUpdate(seed, update, {
           isInsert: true,
-          immutablePaths: meta.immutablePaths
+          immutablePaths: meta.immutablePaths,
         });
         const created = hydrate(merged, true);
         await created.save({ session: options.session });
@@ -4473,14 +4746,14 @@ function createModel(host, modelName, schema) {
         const projected2 = applyProjection(
           created.$__data,
           options.projection,
-          meta.hiddenPaths
+          meta.hiddenPaths,
         );
         return options.lean ? projected2 : hydrate(projected2, false);
       }
       const existing = matches[0];
       const updated = applyUpdate(existing, update, {
         isInsert: false,
-        immutablePaths: meta.immutablePaths
+        immutablePaths: meta.immutablePaths,
       });
       if (meta.timestamps.updatedAt) {
         updated[meta.timestamps.updatedAt] = /* @__PURE__ */ new Date();
@@ -4489,28 +4762,27 @@ function createModel(host, modelName, schema) {
         const curV = updated[meta.versionKey];
         updated[meta.versionKey] = typeof curV === "number" ? curV + 1 : 1;
       }
-      const validated = options.runValidators === false ? updated : schema.validateSync(updated, modelName);
+      const validated =
+        options.runValidators === false
+          ? updated
+          : schema.validateSync(updated, modelName);
       persistRawDocument(validated, existing, view);
       const chosen = returnNew ? validated : existing;
       const projected = applyProjection(
         chosen,
         options.projection,
-        meta.hiddenPaths
+        meta.hiddenPaths,
       );
       return options.lean ? projected : hydrate(projected, false);
     }
     static async findByIdAndUpdate(id, update, options = {}) {
       const normalized = id instanceof ObjectId ? id.toHexString() : id;
-      return ModelClass.findOneAndUpdate(
-        { _id: normalized },
-        update,
-        options
-      );
+      return ModelClass.findOneAndUpdate({ _id: normalized }, update, options);
     }
     static async deleteOne(filter, options = {}) {
       const view = resolveView(options.session);
-      const matches = loadCandidates(filter, view).filter(
-        (d) => matchesFilter(d, filter)
+      const matches = loadCandidates(filter, view).filter((d) =>
+        matchesFilter(d, filter),
       );
       if (matches.length === 0) {
         return { acknowledged: true, deletedCount: 0 };
@@ -4523,8 +4795,8 @@ function createModel(host, modelName, schema) {
     }
     static async deleteMany(filter = {}, options = {}) {
       const view = resolveView(options.session);
-      const matches = loadCandidates(filter, view).filter(
-        (d) => matchesFilter(d, filter)
+      const matches = loadCandidates(filter, view).filter((d) =>
+        matchesFilter(d, filter),
       );
       for (const m of matches) {
         deleteRawDocument(m, view);
@@ -4534,8 +4806,8 @@ function createModel(host, modelName, schema) {
     static async findOneAndDelete(filter, options = {}) {
       const view = resolveView(options.session);
       const meta = schema.getMetadata();
-      let matches = loadCandidates(filter, view).filter(
-        (d) => matchesFilter(d, filter)
+      let matches = loadCandidates(filter, view).filter((d) =>
+        matchesFilter(d, filter),
       );
       if (options.sort) {
         matches = sortDocuments(matches, options.sort);
@@ -4549,21 +4821,18 @@ function createModel(host, modelName, schema) {
       const projected = applyProjection(
         target,
         options.projection,
-        meta.hiddenPaths
+        meta.hiddenPaths,
       );
       return hydrate(projected, false);
     }
     static async findByIdAndDelete(id, options = {}) {
       const normalized = id instanceof ObjectId ? id.toHexString() : id;
-      return ModelClass.findOneAndDelete(
-        { _id: normalized },
-        options
-      );
+      return ModelClass.findOneAndDelete({ _id: normalized }, options);
     }
     static async countDocuments(filter = {}, options = {}) {
       const view = resolveView(options.session);
-      const matches = loadCandidates(filter, view).filter(
-        (d) => matchesFilter(d, filter)
+      const matches = loadCandidates(filter, view).filter((d) =>
+        matchesFilter(d, filter),
       );
       return matches.length;
     }
@@ -4572,16 +4841,16 @@ function createModel(host, modelName, schema) {
     }
     static async exists(filter, options = {}) {
       const view = resolveView(options.session);
-      const matches = loadCandidates(filter, view).filter(
-        (d) => matchesFilter(d, filter)
+      const matches = loadCandidates(filter, view).filter((d) =>
+        matchesFilter(d, filter),
       );
       if (matches.length === 0) return null;
       return { _id: String(matches[0]._id) };
     }
     static async distinct(field, filter = {}, options = {}) {
       const view = resolveView(options.session);
-      const matches = loadCandidates(filter, view).filter(
-        (d) => matchesFilter(d, filter)
+      const matches = loadCandidates(filter, view).filter((d) =>
+        matchesFilter(d, filter),
       );
       const seen = [];
       for (const doc of matches) {
@@ -4609,17 +4878,21 @@ function createModel(host, modelName, schema) {
       const oldIndexEntries = [
         ...engine.scan({ prefix: `idx:u:${collectionName}:` }),
         ...engine.scan({ prefix: `idx:s:${collectionName}:` }),
-        ...engine.scan({ prefix: `idx:c:${collectionName}:` })
+        ...engine.scan({ prefix: `idx:c:${collectionName}:` }),
       ];
       const docEntries = engine.scan({ prefix: docPrefix });
       const ops = oldIndexEntries.map((e) => ({
         type: "del",
-        key: e.key
+        key: e.key,
       }));
       const seenUnique = /* @__PURE__ */ new Map();
       let indexEntries = 0;
       for (const entry of docEntries) {
-        const doc = deserializeDoc(entry.value, meta.datePaths, meta.bufferPaths);
+        const doc = deserializeDoc(
+          entry.value,
+          meta.datePaths,
+          meta.bufferPaths,
+        );
         const id = String(doc._id);
         const idx = buildIndexKeys(doc, id);
         for (const u of idx.unique) {
@@ -4651,7 +4924,11 @@ function createModel(host, modelName, schema) {
       const expected = /* @__PURE__ */ new Map();
       const docEntries = engine.scan({ prefix: docPrefix });
       for (const entry of docEntries) {
-        const doc = deserializeDoc(entry.value, meta.datePaths, meta.bufferPaths);
+        const doc = deserializeDoc(
+          entry.value,
+          meta.datePaths,
+          meta.bufferPaths,
+        );
         const id = String(doc._id);
         const idx = buildIndexKeys(doc, id);
         for (const u of idx.unique) expected.set(u.key, id);
@@ -4661,7 +4938,7 @@ function createModel(host, modelName, schema) {
       for (const prefix of [
         `idx:u:${collectionName}:`,
         `idx:s:${collectionName}:`,
-        `idx:c:${collectionName}:`
+        `idx:c:${collectionName}:`,
       ]) {
         for (const e of engine.scan({ prefix })) {
           actual.set(e.key, e.value);
@@ -4673,7 +4950,8 @@ function createModel(host, modelName, schema) {
       for (const [k, v] of expected.entries()) {
         if (actual.get(k) !== v) {
           missingEntries++;
-          if (details.length < 20) details.push(`Missing/mismatched index: ${k}`);
+          if (details.length < 20)
+            details.push(`Missing/mismatched index: ${k}`);
         }
       }
       for (const k of actual.keys()) {
@@ -4688,26 +4966,31 @@ function createModel(host, modelName, schema) {
         documentsChecked: docEntries.length,
         missingEntries,
         orphanedEntries,
-        details
+        details,
       };
     }
     static indexStats() {
       const engine = host.getEngine();
       const meta = schema.getMetadata();
-      const totalIndexEntries = engine.scan({ prefix: `idx:u:${collectionName}:` }).length + engine.scan({ prefix: `idx:s:${collectionName}:` }).length + engine.scan({ prefix: `idx:c:${collectionName}:` }).length;
+      const totalIndexEntries =
+        engine.scan({ prefix: `idx:u:${collectionName}:` }).length +
+        engine.scan({ prefix: `idx:s:${collectionName}:` }).length +
+        engine.scan({ prefix: `idx:c:${collectionName}:` }).length;
       return {
         collection: collectionName,
         uniqueIndexes: [...meta.uniquePaths],
         secondaryIndexes: meta.indexedPaths.filter(
-          (p) => !meta.uniquePaths.includes(p)
+          (p) => !meta.uniquePaths.includes(p),
         ),
-        compoundIndexes: schema.indexes.filter((i) => Object.keys(i.fields).length > 1).map((i) => ({
-          fields: Object.keys(i.fields),
-          unique: Boolean(i.unique)
-        })),
+        compoundIndexes: schema.indexes
+          .filter((i) => Object.keys(i.fields).length > 1)
+          .map((i) => ({
+            fields: Object.keys(i.fields),
+            unique: Boolean(i.unique),
+          })),
         totalIndexEntries,
         indexHits: localIndexHits,
-        collectionScans: localCollectionScans
+        collectionScans: localCollectionScans,
       };
     }
     /**
@@ -4734,7 +5017,7 @@ function createModel(host, modelName, schema) {
         docPrefix,
         `idx:u:${collectionName}:`,
         `idx:s:${collectionName}:`,
-        `idx:c:${collectionName}:`
+        `idx:c:${collectionName}:`,
       ];
       const ops = [];
       for (const prefix of prefixes) {
@@ -4756,7 +5039,13 @@ function extractEqualitySeedFromFilter(filter) {
   const seed = {};
   for (const [k, v] of Object.entries(filter)) {
     if (k.startsWith("$")) continue;
-    if (v === null || typeof v !== "object" || v instanceof Date || v instanceof ObjectId || v instanceof Decimal128) {
+    if (
+      v === null ||
+      typeof v !== "object" ||
+      v instanceof Date ||
+      v instanceof ObjectId ||
+      v instanceof Decimal128
+    ) {
       setByPath(seed, k, v);
     } else if ("$eq" in v && Object.keys(v).length === 1) {
       setByPath(seed, k, v.$eq);
@@ -4777,10 +5066,10 @@ function summarize(samples, totalCount) {
   const p95Idx = Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95));
   return {
     count: totalCount,
-    avgMs: Math.round(sum / sorted.length * 1e3) / 1e3,
+    avgMs: Math.round((sum / sorted.length) * 1e3) / 1e3,
     minMs: Math.round(sorted[0] * 1e3) / 1e3,
     p95Ms: Math.round(sorted[p95Idx] * 1e3) / 1e3,
-    maxMs: Math.round(sorted[sorted.length - 1] * 1e3) / 1e3
+    maxMs: Math.round(sorted[sorted.length - 1] * 1e3) / 1e3,
   };
 }
 function pushSample(arr, value) {
@@ -4831,9 +5120,9 @@ var MetricsCollector = class {
     this.totalErrors++;
     if (this.recentErrors.length >= MAX_ERRORS) this.recentErrors.shift();
     this.recentErrors.push({
-      timestamp: (/* @__PURE__ */ new Date()).toISOString(),
+      timestamp: /* @__PURE__ */ new Date().toISOString(),
       operation,
-      error: err instanceof Error ? err.message : String(err)
+      error: err instanceof Error ? err.message : String(err),
     });
   }
   recordBackup(kind, bytes, durationMs) {
@@ -4852,7 +5141,8 @@ var MetricsCollector = class {
     const mem = process.memoryUsage();
     const cpu = process.cpuUsage();
     const totalLookups = this.indexHits + this.collectionScans;
-    const toMBps = (bytes, ms) => ms > 0 ? Math.round(bytes / (1024 * 1024) / (ms / 1e3) * 100) / 100 : 0;
+    const toMBps = (bytes, ms) =>
+      ms > 0 ? Math.round((bytes / (1024 * 1024) / (ms / 1e3)) * 100) / 100 : 0;
     return {
       uptimeMs: Date.now() - this.startedAt,
       reads: summarize(this.readSamples, this.readCount),
@@ -4860,36 +5150,49 @@ var MetricsCollector = class {
       deletes: summarize(this.deleteSamples, this.deleteCount),
       indexHits: this.indexHits,
       collectionScans: this.collectionScans,
-      indexHitRatio: totalLookups > 0 ? Math.round(this.indexHits / totalLookups * 1e4) / 1e4 : 1,
+      indexHitRatio:
+        totalLookups > 0
+          ? Math.round((this.indexHits / totalLookups) * 1e4) / 1e4
+          : 1,
       backups: {
         count: this.backupStats.count,
         totalBytes: this.backupStats.totalBytes,
-        avgThroughputMBps: toMBps(this.backupStats.totalBytes, this.backupStats.totalMs)
+        avgThroughputMBps: toMBps(
+          this.backupStats.totalBytes,
+          this.backupStats.totalMs,
+        ),
       },
       restores: {
         count: this.restoreStats.count,
         totalBytes: this.restoreStats.totalBytes,
-        avgThroughputMBps: toMBps(this.restoreStats.totalBytes, this.restoreStats.totalMs)
+        avgThroughputMBps: toMBps(
+          this.restoreStats.totalBytes,
+          this.restoreStats.totalMs,
+        ),
       },
       sync: {
         runs: this.syncStats.runs,
         totalEvents: this.syncStats.totalEvents,
         failedEvents: this.syncStats.failedEvents,
-        avgEventsPerSec: this.syncStats.totalMs > 0 ? Math.round(
-          this.syncStats.totalEvents / (this.syncStats.totalMs / 1e3) * 100
-        ) / 100 : 0
+        avgEventsPerSec:
+          this.syncStats.totalMs > 0
+            ? Math.round(
+                (this.syncStats.totalEvents / (this.syncStats.totalMs / 1e3)) *
+                  100,
+              ) / 100
+            : 0,
       },
       errors: {
         total: this.totalErrors,
-        recent: [...this.recentErrors]
+        recent: [...this.recentErrors],
       },
       process: {
         rssBytes: mem.rss,
         heapUsedBytes: mem.heapUsed,
         heapTotalBytes: mem.heapTotal,
         cpuUserMicros: cpu.user,
-        cpuSystemMicros: cpu.system
-      }
+        cpuSystemMicros: cpu.system,
+      },
     };
   }
   reset() {
@@ -4940,7 +5243,7 @@ var RemoteProviderEngine = class {
         } catch (err) {
           throw new KitDBError(
             `Failed to load MongoDB driver ("mongodb"): ${err instanceof Error ? err.message : String(err)}`,
-            "KITDB_REMOTE_DRIVER_MISSING"
+            "KITDB_REMOTE_DRIVER_MISSING",
           );
         }
       }
@@ -4957,7 +5260,7 @@ var RemoteProviderEngine = class {
       } catch (err) {
         throw new KitDBError(
           `Failed to load PostgreSQL driver ("pg"): ${err instanceof Error ? err.message : String(err)}`,
-          "KITDB_REMOTE_DRIVER_MISSING"
+          "KITDB_REMOTE_DRIVER_MISSING",
         );
       }
     }
@@ -4982,12 +5285,18 @@ var RemoteProviderEngine = class {
     const parsed = this.parseDocKey(op.key);
     if (!parsed) return;
     if (this.remoteProvider === "mongodb" && this.mongoClient) {
-      const col = this.mongoClient.db(this.mongoDbName).collection(parsed.collection);
+      const col = this.mongoClient
+        .db(this.mongoDbName)
+        .collection(parsed.collection);
       if (op.type === "del") {
         void col.deleteOne({ _id: parsed.id });
       } else if (op.value) {
         const doc = JSON.parse(op.value);
-        void col.replaceOne({ _id: parsed.id }, { ...doc, _id: parsed.id }, { upsert: true });
+        void col.replaceOne(
+          { _id: parsed.id },
+          { ...doc, _id: parsed.id },
+          { upsert: true },
+        );
       }
       return;
     }
@@ -4997,18 +5306,18 @@ var RemoteProviderEngine = class {
       void (async () => {
         if (!this.ensuredPgTables.has(qualified)) {
           await this.pgPool.query(
-            `CREATE TABLE IF NOT EXISTS ${qualified} ("id" TEXT PRIMARY KEY, "data" JSONB NOT NULL, "updated_at" TIMESTAMPTZ NOT NULL DEFAULT NOW())`
+            `CREATE TABLE IF NOT EXISTS ${qualified} ("id" TEXT PRIMARY KEY, "data" JSONB NOT NULL, "updated_at" TIMESTAMPTZ NOT NULL DEFAULT NOW())`,
           );
           this.ensuredPgTables.add(qualified);
         }
         if (op.type === "del") {
           await this.pgPool.query(`DELETE FROM ${qualified} WHERE "id" = $1`, [
-            parsed.id
+            parsed.id,
           ]);
         } else if (op.value) {
           await this.pgPool.query(
             `INSERT INTO ${qualified} ("id", "data", "updated_at") VALUES ($1, $2, NOW()) ON CONFLICT ("id") DO UPDATE SET "data" = EXCLUDED."data", "updated_at" = NOW()`,
-            [parsed.id, op.value]
+            [parsed.id, op.value],
           );
         }
       })();
@@ -5019,7 +5328,11 @@ var RemoteProviderEngine = class {
    */
   async hydrateCollection(collectionName) {
     if (this.remoteProvider === "mongodb" && this.mongoClient) {
-      const docs = await this.mongoClient.db(this.mongoDbName).collection(collectionName).find({}).toArray();
+      const docs = await this.mongoClient
+        .db(this.mongoDbName)
+        .collection(collectionName)
+        .find({})
+        .toArray();
       for (const doc of docs) {
         const id = String(doc._id);
         this.cache.set(`doc:${collectionName}:${id}`, JSON.stringify(doc));
@@ -5029,9 +5342,12 @@ var RemoteProviderEngine = class {
     if (this.remoteProvider === "postgresql" && this.pgPool) {
       const safeTable = collectionName.replace(/\W+/g, "_");
       const qualified = `"${this.pgSchema}"."${safeTable}"`;
-      const res = await this.pgPool.query(`SELECT "id", "data" FROM ${qualified}`);
+      const res = await this.pgPool.query(
+        `SELECT "id", "data" FROM ${qualified}`,
+      );
       for (const row of res.rows) {
-        const dataStr = typeof row.data === "string" ? row.data : JSON.stringify(row.data);
+        const dataStr =
+          typeof row.data === "string" ? row.data : JSON.stringify(row.data);
         this.cache.set(`doc:${collectionName}:${String(row.id)}`, dataStr);
       }
       return res.rows.length;
@@ -5071,8 +5387,8 @@ var RemoteProviderEngine = class {
   }
   scan(options = {}) {
     const { prefix, gte, gt, lte, lt, limit, reverse } = options;
-    const keys = Array.from(this.cache.keys()).sort(
-      (a, b) => a < b ? -1 : a > b ? 1 : 0
+    const keys = Array.from(this.cache.keys()).sort((a, b) =>
+      a < b ? -1 : a > b ? 1 : 0,
     );
     if (reverse) keys.reverse();
     const out = [];
@@ -5105,18 +5421,15 @@ var RemoteProviderEngine = class {
         }
         return res;
       },
-      release: () => frozen.clear()
+      release: () => frozen.clear(),
     };
   }
   verifyIntegrity() {
     return { ok: this.opened, keysVerified: this.cache.size };
   }
-  repair() {
-  }
-  compactRange() {
-  }
-  async compactRangeAsync() {
-  }
+  repair() {}
+  compactRange() {}
+  async compactRangeAsync() {}
   getStats() {
     return {
       engine: this.engineName,
@@ -5125,7 +5438,7 @@ var RemoteProviderEngine = class {
       durability: this.durability,
       diskBytes: 0,
       fileCount: 0,
-      compactions: 0
+      compactions: 0,
     };
   }
   destroy() {
@@ -5149,16 +5462,16 @@ var RecoveryManager = class {
       const integrity = this.host.getEngine().verifyIntegrity();
       if (integrity.ok) {
         details.push(
-          `Stage 1 (WAL recovery) succeeded: ${integrity.keysVerified} keys verified`
+          `Stage 1 (WAL recovery) succeeded: ${integrity.keysVerified} keys verified`,
         );
         return { recovered: true, stageUsed: "wal-recovery", details };
       }
       details.push(
-        `Stage 1 integrity check found issues: ${integrity.error ?? "unknown corruption"}`
+        `Stage 1 integrity check found issues: ${integrity.error ?? "unknown corruption"}`,
       );
     } catch (err) {
       details.push(
-        `Stage 1 reopen failed: ${err instanceof Error ? err.message : String(err)}`
+        `Stage 1 reopen failed: ${err instanceof Error ? err.message : String(err)}`,
       );
     }
     try {
@@ -5170,72 +5483,76 @@ var RecoveryManager = class {
       const postRepair = this.host.getEngine().verifyIntegrity();
       if (postRepair.ok) {
         details.push(
-          `Stage 2 (repair + index rebuild) succeeded: ${postRepair.keysVerified} keys verified`
+          `Stage 2 (repair + index rebuild) succeeded: ${postRepair.keysVerified} keys verified`,
         );
         this.host.getAuditLogger().record("recovery.repair", "success", {
-          details
+          details,
         });
         return { recovered: true, stageUsed: "repair", details };
       }
       details.push(
-        `Stage 2 post-repair integrity still failed: ${postRepair.error ?? "corrupted"}`
+        `Stage 2 post-repair integrity still failed: ${postRepair.error ?? "corrupted"}`,
       );
     } catch (err) {
       details.push(
-        `Stage 2 repair failed: ${err instanceof Error ? err.message : String(err)}`
+        `Stage 2 repair failed: ${err instanceof Error ? err.message : String(err)}`,
       );
     }
     if (!options.allowSnapshotRestore || !options.backupPath) {
       details.push(
-        "Stage 3 skipped: snapshot restoration requires explicit opt-in and a verified backup path"
+        "Stage 3 skipped: snapshot restoration requires explicit opt-in and a verified backup path",
       );
       return { recovered: false, stageUsed: "failed", details };
     }
     const dbPath = path6.resolve(this.host.getLocation());
-    const stamp = (/* @__PURE__ */ new Date()).toISOString().replace(/[:.]/g, "-");
+    const stamp = /* @__PURE__ */ new Date()
+      .toISOString()
+      .replace(/[:.]/g, "-");
     const preservedPath = `${dbPath}_damaged_${stamp}`;
     try {
       await this.host.close();
       if (fs6.existsSync(dbPath)) {
         fs6.cpSync(dbPath, preservedPath, { recursive: true });
-        details.push(`Preserved damaged database for diagnostics at ${preservedPath}`);
+        details.push(
+          `Preserved damaged database for diagnostics at ${preservedPath}`,
+        );
       }
-      const restoreRes = await this.host.getBackupManager().restoreBackup(
-        options.backupPath,
-        dbPath,
-        {
+      const restoreRes = await this.host
+        .getBackupManager()
+        .restoreBackup(options.backupPath, dbPath, {
           overwrite: true,
           encryption: options.encryption,
-          engine: options.engine
-        }
-      );
+          engine: options.engine,
+        });
       await this.host.reopen();
       for (const m of this.host.getModels()) {
         await m.rebuildIndexes();
       }
       details.push(
-        `Stage 3 (snapshot restore) succeeded from ${options.backupPath} (${restoreRes.entriesRestored} entries restored)`
+        `Stage 3 (snapshot restore) succeeded from ${options.backupPath} (${restoreRes.entriesRestored} entries restored)`,
       );
       this.host.getAuditLogger().record("recovery.restore", "success", {
         preservedDamagedPath: preservedPath,
-        restoredFromBackup: options.backupPath
+        restoredFromBackup: options.backupPath,
       });
       return {
         recovered: true,
         stageUsed: "snapshot-restore",
         preservedDamagedPath: preservedPath,
         restoredFromBackup: options.backupPath,
-        details
+        details,
       };
     } catch (err) {
       details.push(
-        `Stage 3 snapshot restoration failed: ${err instanceof Error ? err.message : String(err)}`
+        `Stage 3 snapshot restoration failed: ${err instanceof Error ? err.message : String(err)}`,
       );
       return {
         recovered: false,
         stageUsed: "failed",
-        preservedDamagedPath: fs6.existsSync(preservedPath) ? preservedPath : void 0,
-        details
+        preservedDamagedPath: fs6.existsSync(preservedPath)
+          ? preservedPath
+          : void 0,
+        details,
       };
     }
   }
@@ -5263,20 +5580,40 @@ var SchemaTypes = {
   Map,
   Mixed: MixedType,
   ObjectId: ObjectIdType,
-  Decimal128
+  Decimal128,
 };
 
 // src/schema/zod-compiler.ts
 import { z } from "zod";
 function isZodType(val) {
-  return val !== null && typeof val === "object" && "_def" in val && typeof val.safeParse === "function";
+  return (
+    val !== null &&
+    typeof val === "object" &&
+    "_def" in val &&
+    typeof val.safeParse === "function"
+  );
 }
 function isKitSchemaLike(val) {
   return val !== null && typeof val === "object" && val.__isKitSchema === true;
 }
 function isTypeToken(val) {
   if (isZodType(val) || isKitSchemaLike(val)) return true;
-  if (val === String || val === Number || val === Boolean || val === Date || val === BigInt || val === Buffer || val === Array || val === Object || val === Map || val === MixedType || val === ObjectIdType || val === ObjectId || val === Decimal128Type || val === Decimal128) {
+  if (
+    val === String ||
+    val === Number ||
+    val === Boolean ||
+    val === Date ||
+    val === BigInt ||
+    val === Buffer ||
+    val === Array ||
+    val === Object ||
+    val === Map ||
+    val === MixedType ||
+    val === ObjectIdType ||
+    val === ObjectId ||
+    val === Decimal128Type ||
+    val === Decimal128
+  ) {
     return true;
   }
   if (typeof val === "string") {
@@ -5291,13 +5628,14 @@ function isTypeToken(val) {
       "ObjectId",
       "Array",
       "Map",
-      "Decimal128"
+      "Decimal128",
     ].includes(val);
   }
   return false;
 }
 function isFieldOptionsObject(val) {
-  if (val === null || typeof val !== "object" || Array.isArray(val)) return false;
+  if (val === null || typeof val !== "object" || Array.isArray(val))
+    return false;
   if (isZodType(val) || isKitSchemaLike(val)) return false;
   const obj = val;
   if (!("type" in obj)) return false;
@@ -5327,7 +5665,7 @@ function isFieldOptionsObject(val) {
     "ref",
     "alias",
     "validate",
-    "zod"
+    "zod",
   ]);
   const keys = Object.keys(obj);
   if (keys.length > 1 && keys.every((k) => knownOptionKeys.has(k))) {
@@ -5345,15 +5683,25 @@ function extractTuple(val) {
 function normalizeValidators(validate) {
   if (!validate) return [];
   const list = Array.isArray(validate) ? validate : [validate];
-  return list.map(
-    (item) => typeof item === "function" ? { validator: item } : item
+  return list.map((item) =>
+    typeof item === "function" ? { validator: item } : item,
   );
 }
 function resolveTimestamps(opt) {
   if (!opt) return { createdAt: null, updatedAt: null };
   if (opt === true) return { createdAt: "createdAt", updatedAt: "updatedAt" };
-  const createdAt = opt.createdAt === true ? "createdAt" : typeof opt.createdAt === "string" ? opt.createdAt : null;
-  const updatedAt = opt.updatedAt === true ? "updatedAt" : typeof opt.updatedAt === "string" ? opt.updatedAt : null;
+  const createdAt =
+    opt.createdAt === true
+      ? "createdAt"
+      : typeof opt.createdAt === "string"
+        ? opt.createdAt
+        : null;
+  const updatedAt =
+    opt.updatedAt === true
+      ? "updatedAt"
+      : typeof opt.updatedAt === "string"
+        ? opt.updatedAt
+        : null;
   return { createdAt, updatedAt };
 }
 function buildPrimitiveZod(token, fieldPath, opts, ctx) {
@@ -5372,27 +5720,29 @@ function buildPrimitiveZod(token, fieldPath, opts, ctx) {
   }
   if (token === String || token === "String") {
     let s = z.string({
-      invalid_type_error: `Path \`${fieldPath}\` must be a String`
+      invalid_type_error: `Path \`${fieldPath}\` must be a String`,
     });
     const minLen = extractTuple(opts.minlength ?? opts.minLength);
     if (minLen) {
       s = s.min(
         minLen.value,
-        minLen.message ?? `Path \`${fieldPath}\` is shorter than the minimum allowed length (${minLen.value})`
+        minLen.message ??
+          `Path \`${fieldPath}\` is shorter than the minimum allowed length (${minLen.value})`,
       );
     }
     const maxLen = extractTuple(opts.maxlength ?? opts.maxLength);
     if (maxLen) {
       s = s.max(
         maxLen.value,
-        maxLen.message ?? `Path \`${fieldPath}\` is longer than the maximum allowed length (${maxLen.value})`
+        maxLen.message ??
+          `Path \`${fieldPath}\` is longer than the maximum allowed length (${maxLen.value})`,
       );
     }
     const match = extractTuple(opts.match);
     if (match) {
       s = s.regex(
         match.value,
-        match.message ?? `Path \`${fieldPath}\` is invalid`
+        match.message ?? `Path \`${fieldPath}\` is invalid`,
       );
     }
     let finalStringSchema = s;
@@ -5411,11 +5761,19 @@ function buildPrimitiveZod(token, fieldPath, opts, ctx) {
     }
     return finalStringSchema;
   }
-  if (token === Decimal128 || token === Decimal128Type || token === "Decimal128") {
+  if (
+    token === Decimal128 ||
+    token === Decimal128Type ||
+    token === "Decimal128"
+  ) {
     let dec = z.preprocess(
       (val) => {
         if (val instanceof Decimal128) return val;
-        if (val !== null && typeof val === "object" && val.__kitType === "Decimal128") {
+        if (
+          val !== null &&
+          typeof val === "object" &&
+          val.__kitType === "Decimal128"
+        ) {
           return new Decimal128(String(val.v));
         }
         if (Decimal128.isValid(val)) {
@@ -5424,21 +5782,31 @@ function buildPrimitiveZod(token, fieldPath, opts, ctx) {
         return val;
       },
       z.instanceof(Decimal128, {
-        message: `Path \`${fieldPath}\` must be a valid Decimal128`
-      })
+        message: `Path \`${fieldPath}\` must be a valid Decimal128`,
+      }),
     );
     const min = extractTuple(opts.min);
-    if (min && (typeof min.value === "number" || typeof min.value === "string")) {
+    if (
+      min &&
+      (typeof min.value === "number" || typeof min.value === "string")
+    ) {
       const minDec = new Decimal128(min.value);
       dec = dec.refine((v) => v.cmp(minDec) >= 0, {
-        message: min.message ?? `Path \`${fieldPath}\` is less than minimum allowed value (${minDec.toString()})`
+        message:
+          min.message ??
+          `Path \`${fieldPath}\` is less than minimum allowed value (${minDec.toString()})`,
       });
     }
     const max = extractTuple(opts.max);
-    if (max && (typeof max.value === "number" || typeof max.value === "string")) {
+    if (
+      max &&
+      (typeof max.value === "number" || typeof max.value === "string")
+    ) {
       const maxDec = new Decimal128(max.value);
       dec = dec.refine((v) => v.cmp(maxDec) <= 0, {
-        message: max.message ?? `Path \`${fieldPath}\` is more than maximum allowed value (${maxDec.toString()})`
+        message:
+          max.message ??
+          `Path \`${fieldPath}\` is more than maximum allowed value (${maxDec.toString()})`,
       });
     }
     return dec;
@@ -5447,61 +5815,68 @@ function buildPrimitiveZod(token, fieldPath, opts, ctx) {
     return z.preprocess(
       (val) => {
         if (typeof val === "bigint") return val;
-        if (typeof val === "number" && Number.isInteger(val)) return BigInt(val);
+        if (typeof val === "number" && Number.isInteger(val))
+          return BigInt(val);
         if (typeof val === "string" && /^[+-]?\d+$/.test(val.trim())) {
           return BigInt(val.trim());
         }
         return val;
       },
       z.bigint({
-        invalid_type_error: `Path \`${fieldPath}\` must be a BigInt`
-      })
+        invalid_type_error: `Path \`${fieldPath}\` must be a BigInt`,
+      }),
     );
   }
   if (token === Number || token === "Number") {
     let n = z.number({
-      invalid_type_error: `Path \`${fieldPath}\` must be a Number`
+      invalid_type_error: `Path \`${fieldPath}\` must be a Number`,
     });
     const min = extractTuple(opts.min);
     if (min && typeof min.value === "number") {
       n = n.min(
         min.value,
-        min.message ?? `Path \`${fieldPath}\` (${min.value}) is less than minimum allowed value`
+        min.message ??
+          `Path \`${fieldPath}\` (${min.value}) is less than minimum allowed value`,
       );
     }
     const max = extractTuple(opts.max);
     if (max && typeof max.value === "number") {
       n = n.max(
         max.value,
-        max.message ?? `Path \`${fieldPath}\` (${max.value}) is more than maximum allowed value`
+        max.message ??
+          `Path \`${fieldPath}\` (${max.value}) is more than maximum allowed value`,
       );
     }
     return n;
   }
   if (token === Boolean || token === "Boolean") {
     return z.boolean({
-      invalid_type_error: `Path \`${fieldPath}\` must be a Boolean`
+      invalid_type_error: `Path \`${fieldPath}\` must be a Boolean`,
     });
   }
   if (token === Date || token === "Date") {
     ctx.datePaths.add(fieldPath);
     let d = z.date({
-      invalid_type_error: `Path \`${fieldPath}\` must be a valid Date`
+      invalid_type_error: `Path \`${fieldPath}\` must be a valid Date`,
     });
     const min = extractTuple(opts.min);
     if (min) {
-      const minDate = min.value instanceof Date ? min.value : new Date(min.value);
+      const minDate =
+        min.value instanceof Date ? min.value : new Date(min.value);
       d = d.min(
         minDate,
-        min.message ?? `Path \`${fieldPath}\` is before minimum allowed date (${minDate.toISOString()})`
+        min.message ??
+          `Path \`${fieldPath}\` is before minimum allowed date (${minDate.toISOString()})`,
       );
     }
     const max = extractTuple(opts.max);
     if (max) {
-      const maxDate = max.value instanceof Date ? max.value : new Date(max.value);
+      const maxDate =
+        max.value instanceof Date ? max.value : new Date(max.value);
       d = d.max(
         maxDate,
-        max.message ?? `Path \`${fieldPath}\` is after maximum allowed date (${maxDate.toISOString()})`
+        max.message ??
+          `Path \`${fieldPath}\` is after maximum allowed date (${maxDate.toISOString()})`,
       );
     }
     return z.preprocess((val) => {
@@ -5515,14 +5890,24 @@ function buildPrimitiveZod(token, fieldPath, opts, ctx) {
   }
   if (token === Buffer || token === "Buffer") {
     ctx.bufferPaths.add(fieldPath);
-    return z.preprocess((val) => {
-      if (Buffer.isBuffer(val)) return val;
-      if (val instanceof Uint8Array) return Buffer.from(val);
-      if (val !== null && typeof val === "object" && val.type === "Buffer" && Array.isArray(val.data)) {
-        return Buffer.from(val.data);
-      }
-      return val;
-    }, z.instanceof(Buffer, { message: `Path \`${fieldPath}\` must be a Buffer` }));
+    return z.preprocess(
+      (val) => {
+        if (Buffer.isBuffer(val)) return val;
+        if (val instanceof Uint8Array) return Buffer.from(val);
+        if (
+          val !== null &&
+          typeof val === "object" &&
+          val.type === "Buffer" &&
+          Array.isArray(val.data)
+        ) {
+          return Buffer.from(val.data);
+        }
+        return val;
+      },
+      z.instanceof(Buffer, {
+        message: `Path \`${fieldPath}\` must be a Buffer`,
+      }),
+    );
   }
   if (token === ObjectIdType || token === ObjectId || token === "ObjectId") {
     return z.preprocess(
@@ -5530,11 +5915,14 @@ function buildPrimitiveZod(token, fieldPath, opts, ctx) {
         if (val instanceof ObjectId) return val.toHexString();
         return val;
       },
-      z.string({
-        invalid_type_error: `Path \`${fieldPath}\` must be a valid ObjectId`
-      }).refine((v) => ObjectId.isValid(v), {
-        message: `Path \`${fieldPath}\` must be a valid 24-character hex ObjectId`
-      }).transform((v) => v.toLowerCase())
+      z
+        .string({
+          invalid_type_error: `Path \`${fieldPath}\` must be a valid ObjectId`,
+        })
+        .refine((v) => ObjectId.isValid(v), {
+          message: `Path \`${fieldPath}\` must be a valid 24-character hex ObjectId`,
+        })
+        .transform((v) => v.toLowerCase()),
     );
   }
   if (token === Array || token === "Array") {
@@ -5566,7 +5954,12 @@ function compileField(def, fieldPath, ctx) {
       }
       itemZod = compileFieldOptions(itemDef, `${fieldPath}[]`, ctx, true);
     } else if (isTypeToken(itemDef)) {
-      itemZod = buildPrimitiveZod(itemDef, `${fieldPath}[]`, { type: itemDef }, ctx);
+      itemZod = buildPrimitiveZod(
+        itemDef,
+        `${fieldPath}[]`,
+        { type: itemDef },
+        ctx,
+      );
     } else {
       itemZod = compileObjectDefinition(itemDef, `${fieldPath}[]`, ctx);
     }
@@ -5611,7 +6004,7 @@ function compileFieldOptions(opts, fieldPath, ctx, isArrayElement) {
     if (opts.ref) {
       ctx.refMap[fieldPath] = {
         ref: opts.ref,
-        isArray: Array.isArray(opts.type)
+        isArray: Array.isArray(opts.type),
       };
     }
   }
@@ -5629,7 +6022,12 @@ function compileFieldOptions(opts, fieldPath, ctx, isArrayElement) {
       }
       elemZod = compileFieldOptions(inner, `${fieldPath}[]`, ctx, true);
     } else if (isTypeToken(inner)) {
-      elemZod = buildPrimitiveZod(inner, `${fieldPath}[]`, { type: inner }, ctx);
+      elemZod = buildPrimitiveZod(
+        inner,
+        `${fieldPath}[]`,
+        { type: inner },
+        ctx,
+      );
     } else {
       elemZod = compileObjectDefinition(inner, `${fieldPath}[]`, ctx);
     }
@@ -5641,7 +6039,9 @@ function compileFieldOptions(opts, fieldPath, ctx, isArrayElement) {
     const enumValues = Array.isArray(opts.enum) ? opts.enum : opts.enum.values;
     const enumMessage = !Array.isArray(opts.enum) ? opts.enum.message : void 0;
     fieldZod = fieldZod.refine((val) => enumValues.includes(val), {
-      message: enumMessage ?? `\`${fieldPath}\` must be one of: ${enumValues.map((v) => JSON.stringify(v)).join(", ")}`
+      message:
+        enumMessage ??
+        `\`${fieldPath}\` must be one of: ${enumValues.map((v) => JSON.stringify(v)).join(", ")}`,
     });
   }
   const validators = normalizeValidators(opts.validate);
@@ -5649,10 +6049,13 @@ function compileFieldOptions(opts, fieldPath, ctx, isArrayElement) {
     fieldZod = fieldZod.superRefine((val, refinementCtx) => {
       const ok = rule.validator(val);
       if (!ok) {
-        const msg = typeof rule.message === "function" ? rule.message({ value: val, path: fieldPath }) : rule.message ?? `Validator failed for path \`${fieldPath}\``;
+        const msg =
+          typeof rule.message === "function"
+            ? rule.message({ value: val, path: fieldPath })
+            : (rule.message ?? `Validator failed for path \`${fieldPath}\``);
         refinementCtx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: msg
+          message: msg,
         });
       }
     });
@@ -5667,7 +6070,8 @@ function compileFieldOptions(opts, fieldPath, ctx, isArrayElement) {
   const hasDefault = "default" in opts && opts.default !== void 0;
   if (hasDefault) {
     const defVal = opts.default;
-    const getDefault = () => typeof defVal === "function" ? defVal() : cloneDefault(defVal);
+    const getDefault = () =>
+      typeof defVal === "function" ? defVal() : cloneDefault(defVal);
     if (isRequired) {
       fieldZod = z.preprocess((val) => {
         if (val === void 0) return getDefault();
@@ -5683,27 +6087,30 @@ function compileFieldOptions(opts, fieldPath, ctx, isArrayElement) {
     const innerSchema = fieldZod;
     fieldZod = z.preprocess(
       (val) => val,
-      z.any().superRefine((val, refinementCtx) => {
-        if (val === void 0 || val === null || val === "") {
-          if (val === "" && opts.type !== String && opts.type !== "String") {
-          } else {
-            refinementCtx.addIssue({
-              code: z.ZodIssueCode.custom,
-              message: requiredMsg
-            });
-            return;
+      z
+        .any()
+        .superRefine((val, refinementCtx) => {
+          if (val === void 0 || val === null || val === "") {
+            if (val === "" && opts.type !== String && opts.type !== "String") {
+            } else {
+              refinementCtx.addIssue({
+                code: z.ZodIssueCode.custom,
+                message: requiredMsg,
+              });
+              return;
+            }
           }
-        }
-        const res = innerSchema.safeParse(val);
-        if (!res.success) {
-          for (const issue of res.error.issues) {
-            refinementCtx.addIssue(issue);
+          const res = innerSchema.safeParse(val);
+          if (!res.success) {
+            for (const issue of res.error.issues) {
+              refinementCtx.addIssue(issue);
+            }
           }
-        }
-      }).transform((val) => {
-        const res = innerSchema.safeParse(val);
-        return res.success ? res.data : val;
-      })
+        })
+        .transform((val) => {
+          const res = innerSchema.safeParse(val);
+          return res.success ? res.data : val;
+        }),
     );
   } else if (!isArrayElement) {
     fieldZod = fieldZod.optional();
@@ -5737,15 +6144,17 @@ function compileSchemaToZod(definition, options = {}, extraIndexes = []) {
     aliases: {},
     datePaths: /* @__PURE__ */ new Set(),
     bufferPaths: /* @__PURE__ */ new Set(),
-    paths: {}
+    paths: {},
   };
   const shape = {};
   const hasId = options._id !== false;
   if (hasId && !("_id" in definition)) {
-    shape._id = z.preprocess(
-      (v) => v instanceof ObjectId ? v.toHexString() : v,
-      z.string().min(1)
-    ).optional();
+    shape._id = z
+      .preprocess(
+        (v) => (v instanceof ObjectId ? v.toHexString() : v),
+        z.string().min(1),
+      )
+      .optional();
   }
   for (const [key, fieldDef] of Object.entries(definition)) {
     shape[key] = compileField(fieldDef, key, ctx);
@@ -5753,19 +6162,26 @@ function compileSchemaToZod(definition, options = {}, extraIndexes = []) {
   const timestamps = resolveTimestamps(options.timestamps);
   if (timestamps.createdAt && !(timestamps.createdAt in shape)) {
     ctx.datePaths.add(timestamps.createdAt);
-    shape[timestamps.createdAt] = z.preprocess(
-      (v) => typeof v === "string" || typeof v === "number" ? new Date(v) : v,
-      z.date()
-    ).optional();
+    shape[timestamps.createdAt] = z
+      .preprocess(
+        (v) =>
+          typeof v === "string" || typeof v === "number" ? new Date(v) : v,
+        z.date(),
+      )
+      .optional();
   }
   if (timestamps.updatedAt && !(timestamps.updatedAt in shape)) {
     ctx.datePaths.add(timestamps.updatedAt);
-    shape[timestamps.updatedAt] = z.preprocess(
-      (v) => typeof v === "string" || typeof v === "number" ? new Date(v) : v,
-      z.date()
-    ).optional();
+    shape[timestamps.updatedAt] = z
+      .preprocess(
+        (v) =>
+          typeof v === "string" || typeof v === "number" ? new Date(v) : v,
+        z.date(),
+      )
+      .optional();
   }
-  const versionKey = options.versionKey === false ? false : options.versionKey ?? "__v";
+  const versionKey =
+    options.versionKey === false ? false : (options.versionKey ?? "__v");
   if (versionKey && !(versionKey in shape)) {
     shape[versionKey] = z.number().int().nonnegative().optional();
   }
@@ -5799,7 +6215,7 @@ function compileSchemaToZod(definition, options = {}, extraIndexes = []) {
     paths: ctx.paths,
     timestamps,
     versionKey,
-    hasId
+    hasId,
   };
 }
 
@@ -5847,7 +6263,11 @@ var Schema = class {
   constructor(definition = {}, options = {}) {
     this.definition = { ...definition };
     this.options = { strict: true, _id: true, id: true, ...options };
-    this.compiled = compileSchemaToZod(this.definition, this.options, this.indexes);
+    this.compiled = compileSchemaToZod(
+      this.definition,
+      this.options,
+      this.indexes,
+    );
   }
   /**
    * Returns the compiled underlying Zod object schema.
@@ -5868,7 +6288,11 @@ var Schema = class {
     return this.compiled;
   }
   recompile() {
-    this.compiled = compileSchemaToZod(this.definition, this.options, this.indexes);
+    this.compiled = compileSchemaToZod(
+      this.definition,
+      this.options,
+      this.indexes,
+    );
   }
   /**
    * Add additional fields to the schema and recompile the Zod validator.
@@ -5892,7 +6316,7 @@ var Schema = class {
       fields,
       unique: options.unique,
       sparse: options.sparse,
-      name: options.name
+      name: options.name,
     });
     this.recompile();
     return this;
@@ -5966,7 +6390,7 @@ var Schema = class {
             if (ret && typeof ret.then === "function") {
               ret.then(
                 () => next(),
-                (e) => next(e instanceof Error ? e : new Error(String(e)))
+                (e) => next(e instanceof Error ? e : new Error(String(e))),
               );
             }
           } catch (e) {
@@ -5999,7 +6423,7 @@ var Schema = class {
             if (ret && typeof ret.then === "function") {
               ret.then(
                 () => next(),
-                (e) => next(e instanceof Error ? e : new Error(String(e)))
+                (e) => next(e instanceof Error ? e : new Error(String(e))),
               );
             }
           } catch (e) {
@@ -6039,10 +6463,19 @@ var Schema = class {
 // src/security/access-control.ts
 import crypto7 from "crypto";
 var DEFAULT_ROLE_PERMS = {
-  admin: ["read", "write", "delete", "admin", "backup", "restore", "sync", "migrate"],
+  admin: [
+    "read",
+    "write",
+    "delete",
+    "admin",
+    "backup",
+    "restore",
+    "sync",
+    "migrate",
+  ],
   operator: ["read", "write", "delete", "backup", "sync"],
   reader: ["read"],
-  writer: ["read", "write"]
+  writer: ["read", "write"],
 };
 var AccessController = class {
   enabled = false;
@@ -6098,7 +6531,10 @@ function padSeq(n) {
   return String(n).padStart(16, "0");
 }
 function computeAuditHash(entry) {
-  return crypto7.createHash("sha256").update(JSON.stringify(entry)).digest("hex");
+  return crypto7
+    .createHash("sha256")
+    .update(JSON.stringify(entry))
+    .digest("hex");
 }
 var AuditLogger = class {
   getEngine;
@@ -6117,33 +6553,42 @@ var AuditLogger = class {
         const parsed = JSON.parse(rawMeta);
         seq = parsed.seq + 1;
         prevHash = parsed.hash;
-      } catch {
-      }
+      } catch {}
     }
     const base = {
       seq,
-      timestamp: (/* @__PURE__ */ new Date()).toISOString(),
+      timestamp: /* @__PURE__ */ new Date().toISOString(),
       actor: this.getActor(),
       action,
       target,
       status,
       details,
-      prevHash
+      prevHash,
     };
     const hash = computeAuditHash(base);
     const full = { ...base, hash };
     engine.batch([
-      { type: "put", key: `${AUDIT_PREFIX}${padSeq(seq)}`, value: JSON.stringify(full) },
-      { type: "put", key: AUDIT_META_KEY, value: JSON.stringify({ seq, hash }) }
+      {
+        type: "put",
+        key: `${AUDIT_PREFIX}${padSeq(seq)}`,
+        value: JSON.stringify(full),
+      },
+      {
+        type: "put",
+        key: AUDIT_META_KEY,
+        value: JSON.stringify({ seq, hash }),
+      },
     ]);
     return full;
   }
   list(options = {}) {
     const entries = this.getEngine().scan({
       prefix: AUDIT_PREFIX,
-      reverse: options.reverse
+      reverse: options.reverse,
     });
-    const parsed = entries.map((e) => JSON.parse(e.value)).filter((a) => !options.action || a.action === options.action);
+    const parsed = entries
+      .map((e) => JSON.parse(e.value))
+      .filter((a) => !options.action || a.action === options.action);
     if (options.limit !== void 0 && options.limit >= 0) {
       return parsed.slice(0, options.limit);
     }
@@ -6157,12 +6602,20 @@ var AuditLogger = class {
     let expectedPrev = "GENESIS";
     for (const entry of entries) {
       if (entry.prevHash !== expectedPrev) {
-        return { valid: false, entriesChecked: entries.length, brokenAtSeq: entry.seq };
+        return {
+          valid: false,
+          entriesChecked: entries.length,
+          brokenAtSeq: entry.seq,
+        };
       }
       const { hash, ...base } = entry;
       const expectedHash = computeAuditHash(base);
       if (hash !== expectedHash) {
-        return { valid: false, entriesChecked: entries.length, brokenAtSeq: entry.seq };
+        return {
+          valid: false,
+          entriesChecked: entries.length,
+          brokenAtSeq: entry.seq,
+        };
       }
       expectedPrev = hash;
     }
@@ -6174,23 +6627,33 @@ function validateExternalTlsUrl(urlStr, options = {}) {
   try {
     parsed = new URL(urlStr);
   } catch {
-    throw new KitDBError("Invalid external database connection URL", "KITDB_INVALID_URL");
+    throw new KitDBError(
+      "Invalid external database connection URL",
+      "KITDB_INVALID_URL",
+    );
   }
   const protocol = parsed.protocol.replace(/:$/, "").toLowerCase();
   const params = parsed.searchParams;
   const sslMode = (params.get("sslmode") ?? "").toLowerCase();
   const tlsParam = (params.get("tls") ?? params.get("ssl") ?? "").toLowerCase();
-  const tlsEnabled = protocol === "mongodb+srv" || tlsParam === "true" || tlsParam === "1" || ["require", "verify-ca", "verify-full"].includes(sslMode);
+  const tlsEnabled =
+    protocol === "mongodb+srv" ||
+    tlsParam === "true" ||
+    tlsParam === "1" ||
+    ["require", "verify-ca", "verify-full"].includes(sslMode);
   if (options.requireTls && !tlsEnabled) {
     throw new KitDBError(
       `TLS is required for external connection (${protocol}://${parsed.host}), but TLS is not enabled in URL`,
-      "KITDB_TLS_REQUIRED"
+      "KITDB_TLS_REQUIRED",
     );
   }
-  if (params.get("tlsAllowInvalidCertificates") === "true" && options.requireTls) {
+  if (
+    params.get("tlsAllowInvalidCertificates") === "true" &&
+    options.requireTls
+  ) {
     throw new KitDBError(
       "TLS certificate verification cannot be disabled when requireTls is true",
-      "KITDB_TLS_INSECURE"
+      "KITDB_TLS_INSECURE",
     );
   }
   const redacted = new URL(urlStr);
@@ -6225,9 +6688,16 @@ function verifyPassword(password, encodedHash, options = {}) {
   return crypto8.timingSafeEqual(actual, expected);
 }
 function derivePurposeKeys(masterDek, keyId = "v1") {
-  const derive = (info) => Buffer.from(
-    crypto8.hkdfSync("sha256", masterDek, Buffer.from(keyId, "utf8"), Buffer.from(info, "utf8"), 32)
-  );
+  const derive = (info) =>
+    Buffer.from(
+      crypto8.hkdfSync(
+        "sha256",
+        masterDek,
+        Buffer.from(keyId, "utf8"),
+        Buffer.from(info, "utf8"),
+        32,
+      ),
+    );
   const databaseKey = derive("kitdb:purpose:database:v1");
   const objectKey = derive("kitdb:purpose:object:v1");
   const backupKey = derive("kitdb:purpose:backup:v1");
@@ -6246,7 +6716,7 @@ function derivePurposeKeys(masterDek, keyId = "v1") {
       backupKey.fill(0);
       jwtKey.fill(0);
       fieldKey.fill(0);
-    }
+    },
   };
 }
 function wrapDek(dek, secret) {
@@ -6261,7 +6731,7 @@ function wrapDek(dek, secret) {
     salt: salt.toString("hex"),
     iv: iv.toString("hex"),
     authTag: authTag.toString("hex"),
-    ciphertext: ciphertext.toString("hex")
+    ciphertext: ciphertext.toString("hex"),
   };
 }
 function unwrapDek(blob, secret) {
@@ -6271,12 +6741,12 @@ function unwrapDek(blob, secret) {
     const decipher = crypto8.createDecipheriv(
       "aes-256-gcm",
       kek,
-      Buffer.from(blob.iv, "hex")
+      Buffer.from(blob.iv, "hex"),
     );
     decipher.setAuthTag(Buffer.from(blob.authTag, "hex"));
     return Buffer.concat([
       decipher.update(Buffer.from(blob.ciphertext, "hex")),
-      decipher.final()
+      decipher.final(),
     ]);
   } finally {
     kek.fill(0);
@@ -6302,7 +6772,7 @@ var LocalAuthVault = class {
       fs7.mkdirSync(path7.dirname(this.vaultPath), { recursive: true });
       const masterDek2 = crypto8.randomBytes(32);
       const recoveryKey = `kitrec_${crypto8.randomBytes(24).toString("hex")}`;
-      const now = (/* @__PURE__ */ new Date()).toISOString();
+      const now = /* @__PURE__ */ new Date().toISOString();
       const vault2 = {
         version: 1,
         username: creds.username,
@@ -6311,20 +6781,21 @@ var LocalAuthVault = class {
         wrappedByPassword: wrapDek(masterDek2, creds.password),
         wrappedByRecovery: wrapDek(masterDek2, recoveryKey),
         createdAt: now,
-        updatedAt: now
+        updatedAt: now,
       };
       fs7.writeFileSync(this.vaultPath, JSON.stringify(vault2, null, 2), {
         encoding: "utf8",
-        mode: 384
+        mode: 384,
       });
       const keys2 = derivePurposeKeys(masterDek2, vault2.keyId);
       masterDek2.fill(0);
       return { keys: keys2, created: true, recoveryKey };
     }
-    const vault = JSON.parse(
-      fs7.readFileSync(this.vaultPath, "utf8")
-    );
-    if (vault.username !== creds.username || !verifyPassword(creds.password, vault.passwordHash)) {
+    const vault = JSON.parse(fs7.readFileSync(this.vaultPath, "utf8"));
+    if (
+      vault.username !== creds.username ||
+      !verifyPassword(creds.password, vault.passwordHash)
+    ) {
       throw new KitAccessDeniedError("unlock", "Invalid database credentials");
     }
     let masterDek;
@@ -6344,9 +6815,7 @@ var LocalAuthVault = class {
     if (!this.exists()) {
       throw new KitDBError("Auth vault does not exist", "KITDB_VAULT_MISSING");
     }
-    const vault = JSON.parse(
-      fs7.readFileSync(this.vaultPath, "utf8")
-    );
+    const vault = JSON.parse(fs7.readFileSync(this.vaultPath, "utf8"));
     let masterDek;
     try {
       masterDek = unwrapDek(vault.wrappedByRecovery, recoveryKey);
@@ -6364,20 +6833,24 @@ var LocalAuthVault = class {
     if (!this.exists()) {
       throw new KitDBError("Auth vault does not exist", "KITDB_VAULT_MISSING");
     }
-    const vault = JSON.parse(
-      fs7.readFileSync(this.vaultPath, "utf8")
-    );
-    if (vault.username !== username || !verifyPassword(currentPassword, vault.passwordHash)) {
-      throw new KitAccessDeniedError("changePassword", "Invalid current credentials");
+    const vault = JSON.parse(fs7.readFileSync(this.vaultPath, "utf8"));
+    if (
+      vault.username !== username ||
+      !verifyPassword(currentPassword, vault.passwordHash)
+    ) {
+      throw new KitAccessDeniedError(
+        "changePassword",
+        "Invalid current credentials",
+      );
     }
     const masterDek = unwrapDek(vault.wrappedByPassword, currentPassword);
     try {
       vault.passwordHash = hashPassword(newPassword);
       vault.wrappedByPassword = wrapDek(masterDek, newPassword);
-      vault.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
+      vault.updatedAt = /* @__PURE__ */ new Date().toISOString();
       fs7.writeFileSync(this.vaultPath, JSON.stringify(vault, null, 2), {
         encoding: "utf8",
-        mode: 384
+        mode: 384,
       });
     } finally {
       masterDek.fill(0);
@@ -6390,48 +6863,62 @@ var SENSITIVE_JWT_KEYS = /* @__PURE__ */ new Set([
   "secret",
   "privateKey",
   "encryptionKey",
-  "recoveryKey"
+  "recoveryKey",
 ]);
 function b64urlEncode(buf) {
-  return Buffer.from(buf).toString("base64").replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
+  return Buffer.from(buf)
+    .toString("base64")
+    .replace(/=/g, "")
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_");
 }
 function b64urlDecode(str) {
   const padded = str.replace(/-/g, "+").replace(/_/g, "/");
-  const padLen = (4 - padded.length % 4) % 4;
+  const padLen = (4 - (padded.length % 4)) % 4;
   return Buffer.from(padded + "=".repeat(padLen), "base64");
 }
 var KitJwt = class {
   signingKey;
   constructor(signingKey) {
-    this.signingKey = Buffer.isBuffer(signingKey) ? Buffer.from(signingKey) : crypto8.createHash("sha256").update(signingKey).digest();
+    this.signingKey = Buffer.isBuffer(signingKey)
+      ? Buffer.from(signingKey)
+      : crypto8.createHash("sha256").update(signingKey).digest();
   }
   sign(payload, options) {
     for (const k of Object.keys(payload)) {
       if (SENSITIVE_JWT_KEYS.has(k)) {
         throw new KitDBError(
           `Sensitive field "${k}" must not be placed inside a JWT payload`,
-          "KITDB_JWT_UNSAFE_PAYLOAD"
+          "KITDB_JWT_UNSAFE_PAYLOAD",
         );
       }
     }
-    if (!Number.isFinite(options.expiresInSeconds) || options.expiresInSeconds <= 0) {
+    if (
+      !Number.isFinite(options.expiresInSeconds) ||
+      options.expiresInSeconds <= 0
+    ) {
       throw new KitDBError(
         "JWT expiresInSeconds must be a positive number",
-        "KITDB_JWT_INVALID_EXP"
+        "KITDB_JWT_INVALID_EXP",
       );
     }
     const nowSec = Math.floor(Date.now() / 1e3);
     const fullPayload = {
       ...payload,
       iat: nowSec,
-      exp: nowSec + Math.floor(options.expiresInSeconds)
+      exp: nowSec + Math.floor(options.expiresInSeconds),
     };
     if (options.subject) fullPayload.sub = options.subject;
     if (options.issuer) fullPayload.iss = options.issuer;
-    const headerPart = b64urlEncode(JSON.stringify({ alg: "HS256", typ: "JWT" }));
+    const headerPart = b64urlEncode(
+      JSON.stringify({ alg: "HS256", typ: "JWT" }),
+    );
     const payloadPart = b64urlEncode(JSON.stringify(fullPayload));
     const signingInput = `${headerPart}.${payloadPart}`;
-    const sig = crypto8.createHmac("sha256", this.signingKey).update(signingInput).digest();
+    const sig = crypto8
+      .createHmac("sha256", this.signingKey)
+      .update(signingInput)
+      .digest();
     return `${signingInput}.${b64urlEncode(sig)}`;
   }
   verify(token) {
@@ -6449,17 +6936,21 @@ var KitJwt = class {
     if (header.alg !== "HS256") {
       throw new KitAccessDeniedError(
         "jwt.verify",
-        `Unsupported or rejected JWT algorithm: ${String(header.alg)}`
+        `Unsupported or rejected JWT algorithm: ${String(header.alg)}`,
       );
     }
-    const expectedSig = crypto8.createHmac("sha256", this.signingKey).update(`${headerPart}.${payloadPart}`).digest();
+    const expectedSig = crypto8
+      .createHmac("sha256", this.signingKey)
+      .update(`${headerPart}.${payloadPart}`)
+      .digest();
     const actualSig = b64urlDecode(sigPart);
-    if (actualSig.length !== expectedSig.length || !crypto8.timingSafeEqual(actualSig, expectedSig)) {
+    if (
+      actualSig.length !== expectedSig.length ||
+      !crypto8.timingSafeEqual(actualSig, expectedSig)
+    ) {
       throw new KitAccessDeniedError("jwt.verify", "Invalid JWT signature");
     }
-    const payload = JSON.parse(
-      b64urlDecode(payloadPart).toString("utf8")
-    );
+    const payload = JSON.parse(b64urlDecode(payloadPart).toString("utf8"));
     if (typeof payload.exp !== "number") {
       throw new KitAccessDeniedError("jwt.verify", "JWT missing exp claim");
     }
@@ -6481,32 +6972,60 @@ function detectFileSignature(buf) {
   if (buf.length >= 3 && buf[0] === 255 && buf[1] === 216 && buf[2] === 255) {
     return { mimeType: "image/jpeg", extension: ".jpg", category: "image" };
   }
-  if (buf.length >= 8 && buf[0] === 137 && buf[1] === 80 && buf[2] === 78 && buf[3] === 71 && buf[4] === 13 && buf[5] === 10 && buf[6] === 26 && buf[7] === 10) {
+  if (
+    buf.length >= 8 &&
+    buf[0] === 137 &&
+    buf[1] === 80 &&
+    buf[2] === 78 &&
+    buf[3] === 71 &&
+    buf[4] === 13 &&
+    buf[5] === 10 &&
+    buf[6] === 26 &&
+    buf[7] === 10
+  ) {
     return { mimeType: "image/png", extension: ".png", category: "image" };
   }
-  if (buf.length >= 12 && buf.subarray(0, 4).toString("ascii") === "RIFF" && buf.subarray(8, 12).toString("ascii") === "WEBP") {
+  if (
+    buf.length >= 12 &&
+    buf.subarray(0, 4).toString("ascii") === "RIFF" &&
+    buf.subarray(8, 12).toString("ascii") === "WEBP"
+  ) {
     return { mimeType: "image/webp", extension: ".webp", category: "image" };
   }
-  if (buf.length >= 6 && (buf.subarray(0, 6).toString("ascii") === "GIF87a" || buf.subarray(0, 6).toString("ascii") === "GIF89a")) {
+  if (
+    buf.length >= 6 &&
+    (buf.subarray(0, 6).toString("ascii") === "GIF87a" ||
+      buf.subarray(0, 6).toString("ascii") === "GIF89a")
+  ) {
     return { mimeType: "image/gif", extension: ".gif", category: "image" };
   }
   if (buf.length >= 5 && buf.subarray(0, 5).toString("ascii") === "%PDF-") {
     return { mimeType: "application/pdf", extension: ".pdf", category: "pdf" };
   }
-  if (buf.length >= 4 && buf[0] === 26 && buf[1] === 69 && buf[2] === 223 && buf[3] === 163) {
+  if (
+    buf.length >= 4 &&
+    buf[0] === 26 &&
+    buf[1] === 69 &&
+    buf[2] === 223 &&
+    buf[3] === 163
+  ) {
     return { mimeType: "video/webm", extension: ".webm", category: "video" };
   }
   if (buf.length >= 12 && buf.subarray(4, 8).toString("ascii") === "ftyp") {
     const brand = buf.subarray(8, 12).toString("ascii").toLowerCase();
     if (brand === "qt  ") {
-      return { mimeType: "video/quicktime", extension: ".mov", category: "video" };
+      return {
+        mimeType: "video/quicktime",
+        extension: ".mov",
+        category: "video",
+      };
     }
     return { mimeType: "video/mp4", extension: ".mp4", category: "video" };
   }
   return {
     mimeType: "application/octet-stream",
     extension: ".bin",
-    category: "binary"
+    category: "binary",
   };
 }
 function stripJpegMetadata(buf) {
@@ -6562,7 +7081,7 @@ function stripWebpMetadata(buf) {
   while (pos + 8 <= buf.length) {
     const fourCC = buf.subarray(pos, pos + 4).toString("ascii");
     const size = buf.readUInt32LE(pos + 4);
-    const padded = size + size % 2;
+    const padded = size + (size % 2);
     const end = Math.min(buf.length, pos + 8 + padded);
     if (!dropFourCC.has(fourCC)) {
       chunks.push(buf.subarray(pos, end));
@@ -6580,6 +7099,9 @@ async function trySharpConvert(input, opts) {
   try {
     const modName = "sharp";
     const sharpMod = await import(modName);
+    sharpMod.default.block({
+      operation: ["VipsForeignLoadSvg"],
+    });
     const sharpFn = sharpMod.default ?? sharpMod;
     if (typeof sharpFn !== "function") return null;
     const minQuality = opts.minQuality ?? 40;
@@ -6589,18 +7111,27 @@ async function trySharpConvert(input, opts) {
       if (opts.maxWidth || opts.maxHeight) {
         pipeline = pipeline.resize(opts.maxWidth, opts.maxHeight, {
           fit: "inside",
-          withoutEnlargement: true
+          withoutEnlargement: true,
         });
       }
-      const outBuf = opts.format === "webp" ? await pipeline.webp({ quality: currentQuality, lossless: opts.lossless }).toBuffer() : await pipeline.toBuffer();
+      const outBuf =
+        opts.format === "webp"
+          ? await pipeline
+              .webp({ quality: currentQuality, lossless: opts.lossless })
+              .toBuffer()
+          : await pipeline.toBuffer();
       if (opts.maxSizeBytes && outBuf.length > opts.maxSizeBytes) {
-        if (currentQuality - 10 >= minQuality && opts.format === "webp" && !opts.lossless) {
+        if (
+          currentQuality - 10 >= minQuality &&
+          opts.format === "webp" &&
+          !opts.lossless
+        ) {
           currentQuality -= 10;
           continue;
         }
         throw new KitDBError(
           `Image output size (${outBuf.length} bytes) exceeds maxSizeBytes (${opts.maxSizeBytes}) even at minimum acceptable quality (${minQuality})`,
-          "KITDB_IMAGE_SIZE_EXCEEDED"
+          "KITDB_IMAGE_SIZE_EXCEEDED",
         );
       }
       let thumbnail;
@@ -6608,22 +7139,28 @@ async function trySharpConvert(input, opts) {
         const thumbPipe = sharpFn(input).resize(
           opts.thumbnailWidth ?? 320,
           void 0,
-          { fit: "inside", withoutEnlargement: true }
+          { fit: "inside", withoutEnlargement: true },
         );
         const thumbBuf = await thumbPipe.webp({ quality: 75 }).toBuffer();
         thumbnail = {
           data: thumbBuf,
           mimeType: "image/webp",
-          extension: ".webp"
+          extension: ".webp",
         };
       }
       return {
         data: outBuf,
-        mimeType: opts.format === "webp" ? "image/webp" : detectFileSignature(outBuf).mimeType,
-        extension: opts.format === "webp" ? ".webp" : detectFileSignature(outBuf).extension,
+        mimeType:
+          opts.format === "webp"
+            ? "image/webp"
+            : detectFileSignature(outBuf).mimeType,
+        extension:
+          opts.format === "webp"
+            ? ".webp"
+            : detectFileSignature(outBuf).extension,
         strippedMetadata: true,
         converted: opts.format === "webp",
-        thumbnail
+        thumbnail,
       };
     }
   } catch (err) {
@@ -6636,7 +7173,7 @@ async function processImageBuffer(input, config = {}) {
   if (detected.category !== "image") {
     throw new KitDBError(
       `Expected valid image signature, got ${detected.mimeType}`,
-      "KITDB_INVALID_IMAGE"
+      "KITDB_INVALID_IMAGE",
     );
   }
   const normalized = {
@@ -6645,7 +7182,7 @@ async function processImageBuffer(input, config = {}) {
     quality: config.quality ?? 82,
     lossless: config.lossless ?? false,
     stripMetadata: config.stripMetadata ?? true,
-    generateThumbnail: config.generateThumbnail ?? false
+    generateThumbnail: config.generateThumbnail ?? false,
   };
   if (normalized.processor) {
     return normalized.processor(input, detected, normalized);
@@ -6671,7 +7208,7 @@ async function processImageBuffer(input, config = {}) {
   if (normalized.maxSizeBytes && cleaned.length > normalized.maxSizeBytes) {
     throw new KitDBError(
       `Image size (${cleaned.length} bytes) exceeds maxSizeBytes (${normalized.maxSizeBytes}) at acceptable quality`,
-      "KITDB_IMAGE_SIZE_EXCEEDED"
+      "KITDB_IMAGE_SIZE_EXCEEDED",
     );
   }
   return {
@@ -6679,7 +7216,7 @@ async function processImageBuffer(input, config = {}) {
     mimeType: detected.mimeType,
     extension: detected.extension,
     strippedMetadata: stripped,
-    converted: detected.mimeType === "image/webp"
+    converted: detected.mimeType === "image/webp",
   };
 }
 
@@ -6691,7 +7228,7 @@ function safeBucketName(name) {
   if (!/^[a-zA-Z0-9_-]{1,64}$/.test(name)) {
     throw new KitDBError(
       `Invalid bucket name "${name}". Use 1-64 alphanumeric, dash, or underscore characters.`,
-      "KITDB_INVALID_BUCKET"
+      "KITDB_INVALID_BUCKET",
     );
   }
   return name;
@@ -6743,9 +7280,13 @@ var ObjectStorageManager = class {
       quality: 82,
       generateThumbnail: false,
       stripMetadata: true,
-      ...config.images
+      ...config.images,
     };
-    this.keyRing = config.encryption ? config.encryption instanceof KeyRing ? config.encryption : new KeyRing(config.encryption) : null;
+    this.keyRing = config.encryption
+      ? config.encryption instanceof KeyRing
+        ? config.encryption
+        : new KeyRing(config.encryption)
+      : null;
     if (config.backup) {
       validateObjectBackupConfig(config.backup);
       this.backupConfig = config.backup;
@@ -6782,7 +7323,10 @@ var ObjectStorageManager = class {
     let originalName = options.originalName;
     if (typeof input === "string") {
       if (!fs8.existsSync(input)) {
-        throw new KitDBError(`File not found: ${input}`, "KITDB_FILE_NOT_FOUND");
+        throw new KitDBError(
+          `File not found: ${input}`,
+          "KITDB_FILE_NOT_FOUND",
+        );
       }
       rawBuf = fs8.readFileSync(input);
       originalName = originalName ?? path8.basename(input);
@@ -6804,24 +7348,28 @@ var ObjectStorageManager = class {
           safeBucket,
           processed.thumbnail.data,
           {
-            originalName: originalName ? `thumb_${originalName}` : "thumbnail.webp",
+            originalName: originalName
+              ? `thumb_${originalName}`
+              : "thumbnail.webp",
             processImage: false,
-            encrypt: options.encrypt
-          }
+            encrypt: options.encrypt,
+          },
         );
         thumbnailObjectId = thumbMeta.objectId;
       }
     }
-    const objectId = options.objectId ?? `obj_${crypto9.randomBytes(12).toString("hex")}`;
+    const objectId =
+      options.objectId ?? `obj_${crypto9.randomBytes(12).toString("hex")}`;
     const checksum = sha256Hex3(finalBuf);
-    const shouldEncrypt = options.encrypt !== void 0 ? options.encrypt : this.keyRing !== null;
+    const shouldEncrypt =
+      options.encrypt !== void 0 ? options.encrypt : this.keyRing !== null;
     let storedBuf = finalBuf;
     let encryptionEnvelope;
     if (shouldEncrypt) {
       if (!this.keyRing) {
         throw new KitDBError(
           "Object encryption requested, but no object encryption key is configured",
-          "KITDB_CRYPTO_ERROR"
+          "KITDB_CRYPTO_ERROR",
         );
       }
       const enc = encryptBuffer(finalBuf, this.keyRing);
@@ -6830,13 +7378,13 @@ var ObjectStorageManager = class {
         algorithm: "aes-256-gcm",
         keyId: enc.keyId,
         iv: enc.iv,
-        authTag: enc.authTag
+        authTag: enc.authTag,
       };
     }
     const targetFile = this.dataPath(
       safeBucket,
       objectId,
-      shouldEncrypt ? `${finalExt}.enc` : finalExt
+      shouldEncrypt ? `${finalExt}.enc` : finalExt,
     );
     const tmpFile = `${targetFile}.tmp`;
     fs8.writeFileSync(tmpFile, storedBuf);
@@ -6854,10 +7402,10 @@ var ObjectStorageManager = class {
       encrypted: shouldEncrypt,
       encryptionEnvelope,
       storageLocation: path8.relative(this.rootPath, targetFile),
-      createdAt: (/* @__PURE__ */ new Date()).toISOString(),
+      createdAt: /* @__PURE__ */ new Date().toISOString(),
       version: prevMeta ? prevMeta.version + 1 : 1,
       syncState: this.backupDest ? "pending" : "local",
-      thumbnailObjectId
+      thumbnailObjectId,
     };
     const metaFile = this.metaPath(safeBucket, objectId);
     fs8.writeFileSync(metaFile, JSON.stringify(metadata, null, 2), "utf8");
@@ -6880,7 +7428,7 @@ var ObjectStorageManager = class {
       if (!this.keyRing || !metadata.encryptionEnvelope) {
         throw new KitDBError(
           `Object "${objectId}" is encrypted; cannot decrypt without object key`,
-          "KITDB_CRYPTO_ERROR"
+          "KITDB_CRYPTO_ERROR",
         );
       }
       buf = decryptBuffer(buf, this.keyRing, metadata.encryptionEnvelope);
@@ -6888,7 +7436,7 @@ var ObjectStorageManager = class {
     if (sha256Hex3(buf) !== metadata.checksum) {
       throw new KitDBError(
         `Checksum mismatch for object "${bucket}/${objectId}" (possible corruption)`,
-        "KITDB_OBJECT_CORRUPT"
+        "KITDB_OBJECT_CORRUPT",
       );
     }
     return { metadata, data: buf };
@@ -6898,7 +7446,7 @@ var ObjectStorageManager = class {
     if (!fs8.existsSync(mf)) {
       throw new KitDBError(
         `Object "${bucket}/${objectId}" not found`,
-        "KITDB_OBJECT_NOT_FOUND"
+        "KITDB_OBJECT_NOT_FOUND",
       );
     }
     const metadata = JSON.parse(fs8.readFileSync(mf, "utf8"));
@@ -6906,7 +7454,7 @@ var ObjectStorageManager = class {
     if (!fs8.existsSync(fullPath)) {
       throw new KitDBError(
         `Object payload missing for "${bucket}/${objectId}"`,
-        "KITDB_OBJECT_NOT_FOUND"
+        "KITDB_OBJECT_NOT_FOUND",
       );
     }
     const totalSize = metadata.size;
@@ -6919,13 +7467,13 @@ var ObjectStorageManager = class {
     if (!this.keyRing || !metadata.encryptionEnvelope) {
       throw new KitDBError(
         `Object "${objectId}" is encrypted; cannot stream without object key`,
-        "KITDB_CRYPTO_ERROR"
+        "KITDB_CRYPTO_ERROR",
       );
     }
     const decrypted = decryptBuffer(
       fs8.readFileSync(fullPath),
       this.keyRing,
-      metadata.encryptionEnvelope
+      metadata.encryptionEnvelope,
     );
     const slice = decrypted.subarray(start, end + 1);
     return { stream: Readable.from([slice]), metadata, start, end };
@@ -6941,10 +7489,9 @@ var ObjectStorageManager = class {
       try {
         await this.backupDest.delete(metadata.storageLocation);
         await this.backupDest.delete(
-          path8.join(metadata.bucket, `${metadata.objectId}.meta.json`)
+          path8.join(metadata.bucket, `${metadata.objectId}.meta.json`),
         );
-      } catch {
-      }
+      } catch {}
     }
     return true;
   }
@@ -6956,12 +7503,9 @@ var ObjectStorageManager = class {
       if (!file.endsWith(".meta.json")) continue;
       try {
         results.push(
-          JSON.parse(
-            fs8.readFileSync(path8.join(dir, file), "utf8")
-          )
+          JSON.parse(fs8.readFileSync(path8.join(dir, file), "utf8")),
         );
-      } catch {
-      }
+      } catch {}
     }
     return results;
   }
@@ -6971,7 +7515,7 @@ var ObjectStorageManager = class {
     for (const entry of fs8.readdirSync(this.rootPath)) {
       const full = path8.join(this.rootPath, entry);
       if (fs8.statSync(full).isDirectory()) {
-        all.push(...await this.listBucket(entry));
+        all.push(...(await this.listBucket(entry)));
       }
     }
     return all;
@@ -6994,7 +7538,10 @@ var ObjectStorageManager = class {
       const localFile = path8.join(this.rootPath, meta.storageLocation);
       if (!fs8.existsSync(localFile)) {
         failed++;
-        errors.push({ objectId: meta.objectId, error: "Local object payload missing" });
+        errors.push({
+          objectId: meta.objectId,
+          error: "Local object payload missing",
+        });
         continue;
       }
       try {
@@ -7002,7 +7549,10 @@ var ObjectStorageManager = class {
         const storedSha = sha256Hex3(storedBuf);
         await this.backupDest.put(meta.storageLocation, storedBuf, storedSha);
         uploaded++;
-        const ok = await this.backupDest.verify(meta.storageLocation, storedSha);
+        const ok = await this.backupDest.verify(
+          meta.storageLocation,
+          storedSha,
+        );
         if (!ok) {
           throw new Error("Remote object checksum verification failed");
         }
@@ -7013,12 +7563,12 @@ var ObjectStorageManager = class {
         await this.backupDest.put(
           path8.join(meta.bucket, `${meta.objectId}.meta.json`),
           metaBuf,
-          sha256Hex3(metaBuf)
+          sha256Hex3(metaBuf),
         );
         fs8.writeFileSync(
           this.metaPath(meta.bucket, meta.objectId),
           metaBuf,
-          "utf8"
+          "utf8",
         );
       } catch (err) {
         failed++;
@@ -7029,7 +7579,7 @@ var ObjectStorageManager = class {
         fs8.writeFileSync(
           this.metaPath(meta.bucket, meta.objectId),
           JSON.stringify(meta, null, 2),
-          "utf8"
+          "utf8",
         );
       }
     }
@@ -7078,7 +7628,7 @@ var ObjectStorageManager = class {
       checked: refs.length,
       missing,
       pendingBackup,
-      failedBackup
+      failedBackup,
     };
   }
 };
@@ -7102,21 +7652,23 @@ var FilesystemSyncAdapter = class {
   }
   ensureDirs() {
     fs9.mkdirSync(path9.join(this.destination, "full"), { recursive: true });
-    fs9.mkdirSync(path9.join(this.destination, "incremental"), { recursive: true });
+    fs9.mkdirSync(path9.join(this.destination, "incremental"), {
+      recursive: true,
+    });
   }
   loadManifest() {
     if (!fs9.existsSync(this.manifestPath)) {
       return {
         adapterId: this.id,
-        updatedAt: (/* @__PURE__ */ new Date()).toISOString(),
+        updatedAt: /* @__PURE__ */ new Date().toISOString(),
         fullExports: [],
-        incrementalFiles: []
+        incrementalFiles: [],
       };
     }
     return JSON.parse(fs9.readFileSync(this.manifestPath, "utf8"));
   }
   saveManifest(m) {
-    m.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
+    m.updatedAt = /* @__PURE__ */ new Date().toISOString();
     const tmp = `${this.manifestPath}.tmp`;
     fs9.writeFileSync(tmp, JSON.stringify(m, null, 2), "utf8");
     fs9.renameSync(tmp, this.manifestPath);
@@ -7138,9 +7690,9 @@ var FilesystemSyncAdapter = class {
     const manifest = this.loadManifest();
     manifest.fullExports.push({
       file: relPath,
-      createdAt: (/* @__PURE__ */ new Date()).toISOString(),
+      createdAt: /* @__PURE__ */ new Date().toISOString(),
       sha256: sha256(content),
-      docCount: count
+      docCount: count,
     });
     this.saveManifest(manifest);
     return { pushed: count };
@@ -7155,16 +7707,16 @@ var FilesystemSyncAdapter = class {
     const manifest = this.loadManifest();
     manifest.incrementalFiles.push({
       file: relPath,
-      createdAt: (/* @__PURE__ */ new Date()).toISOString(),
+      createdAt: /* @__PURE__ */ new Date().toISOString(),
       sha256: sha256(content),
       count: events.length,
       firstSeq: events[0].seq,
-      lastSeq: events[events.length - 1].seq
+      lastSeq: events[events.length - 1].seq,
     });
     this.saveManifest(manifest);
     return {
       succeededSeqs: events.map((e) => e.seq),
-      failed: []
+      failed: [],
     };
   }
   /**
@@ -7192,11 +7744,14 @@ var FilesystemSyncAdapter = class {
           op: item.op,
           doc: item.doc,
           updatedAt: item.timestamp,
-          tombstone: item.tombstone
+          tombstone: item.tombstone,
         });
       }
     }
-    const nextCursor = manifest.incrementalFiles.length > 0 ? String(manifest.incrementalFiles.length - 1) : sinceCursor;
+    const nextCursor =
+      manifest.incrementalFiles.length > 0
+        ? String(manifest.incrementalFiles.length - 1)
+        : sinceCursor;
     return { changes, nextCursor };
   }
   /**
@@ -7235,7 +7790,8 @@ var MongoSyncAdapter = class {
   ownsClient = false;
   constructor(options) {
     this.id = options.id ?? "mongodb";
-    const requireTls = options.requireTls ?? process.env.NODE_ENV === "production";
+    const requireTls =
+      options.requireTls ?? process.env.NODE_ENV === "production";
     validateExternalTlsUrl(options.url, { requireTls });
     this.options = options;
   }
@@ -7255,14 +7811,14 @@ var MongoSyncAdapter = class {
       const mongoMod = await import(modName);
       this.client = new mongoMod.MongoClient(
         this.options.url,
-        this.options.driverOptions
+        this.options.driverOptions,
       );
       this.ownsClient = true;
       await this.client.connect();
     } catch (err) {
       throw new KitSyncError(
         `Failed to load/connect MongoDB driver: ${err instanceof Error ? err.message : String(err)}`,
-        "KITDB_MONGO_CONNECT_ERROR"
+        "KITDB_MONGO_CONNECT_ERROR",
       );
     }
   }
@@ -7285,7 +7841,11 @@ var MongoSyncAdapter = class {
       const targetCol = db.collection(this.mapCollection(col));
       for (const doc of docs) {
         const id = String(doc._id);
-        await targetCol.replaceOne({ _id: id }, { ...doc, _id: id }, { upsert: true });
+        await targetCol.replaceOne(
+          { _id: id },
+          { ...doc, _id: id },
+          { upsert: true },
+        );
         pushed++;
       }
     }
@@ -7307,22 +7867,22 @@ var MongoSyncAdapter = class {
               _id: `${ev.collection}:${ev.docId}`,
               collection: ev.collection,
               docId: ev.docId,
-              deletedAt: ev.timestamp
+              deletedAt: ev.timestamp,
             },
-            { upsert: true }
+            { upsert: true },
           );
         } else if (ev.doc) {
           await col.replaceOne(
             { _id: ev.docId },
             { ...ev.doc, _id: ev.docId, _kitSyncedAt: ev.timestamp },
-            { upsert: true }
+            { upsert: true },
           );
         }
         succeededSeqs.push(ev.seq);
       } catch (err) {
         failed.push({
           seq: ev.seq,
-          error: err instanceof Error ? err.message : String(err)
+          error: err instanceof Error ? err.message : String(err),
         });
       }
     }
@@ -7331,7 +7891,9 @@ var MongoSyncAdapter = class {
   async pullChanges(sinceCursor) {
     const db = this.getDb();
     const collections = this.options.pullCollections ?? [];
-    const sinceDate = sinceCursor ? new Date(sinceCursor) : /* @__PURE__ */ new Date(0);
+    const sinceDate = sinceCursor
+      ? new Date(sinceCursor)
+      : /* @__PURE__ */ new Date(0);
     const changes = [];
     let latestIso = sinceCursor;
     const trackLatest = (ts) => {
@@ -7341,32 +7903,44 @@ var MongoSyncAdapter = class {
     };
     for (const col of collections) {
       const target = db.collection(this.mapCollection(col));
-      const docs = await target.find({ updatedAt: { $gt: sinceDate } }).toArray();
+      const docs = await target
+        .find({ updatedAt: { $gt: sinceDate } })
+        .toArray();
       for (const doc of docs) {
         const docId = String(doc._id);
-        const updatedIso = doc.updatedAt instanceof Date ? doc.updatedAt.toISOString() : typeof doc.updatedAt === "string" ? doc.updatedAt : (/* @__PURE__ */ new Date()).toISOString();
+        const updatedIso =
+          doc.updatedAt instanceof Date
+            ? doc.updatedAt.toISOString()
+            : typeof doc.updatedAt === "string"
+              ? doc.updatedAt
+              : /* @__PURE__ */ new Date().toISOString();
         trackLatest(updatedIso);
         changes.push({
           collection: col,
           docId,
           op: "update",
           doc,
-          updatedAt: updatedIso
+          updatedAt: updatedIso,
         });
       }
     }
-    const tombstones = await db.collection(TOMBSTONE_COLLECTION).find(sinceCursor ? { deletedAt: { $gt: sinceCursor } } : {}).toArray();
+    const tombstones = await db
+      .collection(TOMBSTONE_COLLECTION)
+      .find(sinceCursor ? { deletedAt: { $gt: sinceCursor } } : {})
+      .toArray();
     for (const t of tombstones) {
       const col = String(t.collection ?? "");
       if (collections.length > 0 && !collections.includes(col)) continue;
-      const deletedAt = String(t.deletedAt ?? (/* @__PURE__ */ new Date()).toISOString());
+      const deletedAt = String(
+        t.deletedAt ?? /* @__PURE__ */ new Date().toISOString(),
+      );
       trackLatest(deletedAt);
       changes.push({
         collection: col,
         docId: String(t.docId),
         op: "delete",
         updatedAt: deletedAt,
-        tombstone: true
+        tombstone: true,
       });
     }
     return { changes, nextCursor: latestIso };
@@ -7378,7 +7952,7 @@ function safeIdent(name) {
   if (!/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(name)) {
     throw new KitSyncError(
       `Unsafe SQL identifier: "${name}"`,
-      "KITDB_PG_UNSAFE_IDENT"
+      "KITDB_PG_UNSAFE_IDENT",
     );
   }
   return `"${name}"`;
@@ -7392,14 +7966,15 @@ var PostgresSyncAdapter = class {
   ensuredTables = /* @__PURE__ */ new Set();
   constructor(options) {
     this.id = options.id ?? "postgresql";
-    const requireTls = options.requireTls ?? process.env.NODE_ENV === "production";
+    const requireTls =
+      options.requireTls ?? process.env.NODE_ENV === "production";
     validateExternalTlsUrl(options.url, { requireTls });
     this.options = options;
   }
   tableRef(kitCollection) {
     const schema = safeIdent(this.options.schema ?? "public");
     const table = safeIdent(
-      this.options.tableMap?.[kitCollection] ?? `kitdb_${kitCollection}`
+      this.options.tableMap?.[kitCollection] ?? `kitdb_${kitCollection}`,
     );
     return { raw: `${schema}.${table}`, qualified: `${schema}.${table}` };
   }
@@ -7415,13 +7990,13 @@ var PostgresSyncAdapter = class {
       const pgMod = await import(modName);
       this.pool = new pgMod.Pool({
         connectionString: this.options.url,
-        ssl: this.options.ssl
+        ssl: this.options.ssl,
       });
       this.ownsPool = true;
     } catch (err) {
       throw new KitSyncError(
         `Failed to load/connect PostgreSQL driver: ${err instanceof Error ? err.message : String(err)}`,
-        "KITDB_PG_CONNECT_ERROR"
+        "KITDB_PG_CONNECT_ERROR",
       );
     }
   }
@@ -7435,14 +8010,16 @@ var PostgresSyncAdapter = class {
     const { qualified } = this.tableRef(kitCollection);
     if (this.ensuredTables.has(qualified)) return;
     const relCols = this.options.relationalColumns?.[kitCollection] ?? [];
-    const extraColsSql = relCols.map((c) => `, ${safeIdent(c.column)} ${c.sqlType}`).join("");
+    const extraColsSql = relCols
+      .map((c) => `, ${safeIdent(c.column)} ${c.sqlType}`)
+      .join("");
     await client.query(
       `CREATE TABLE IF NOT EXISTS ${qualified} (
         "id" TEXT PRIMARY KEY,
         "data" JSONB NOT NULL,
         "updated_at" TIMESTAMPTZ NOT NULL DEFAULT NOW(),
         "deleted" BOOLEAN NOT NULL DEFAULT FALSE${extraColsSql}
-      )`
+      )`,
     );
     this.ensuredTables.add(qualified);
   }
@@ -7457,17 +8034,21 @@ var PostgresSyncAdapter = class {
       params.push(val === void 0 ? null : val);
     }
     const placeholders = params.map((_, i) => `$${i + 1}`).join(", ");
-    const updateAssignments = colNames.slice(1).map((c) => `${c} = EXCLUDED.${c}`).join(", ");
+    const updateAssignments = colNames
+      .slice(1)
+      .map((c) => `${c} = EXCLUDED.${c}`)
+      .join(", ");
     const sql = `INSERT INTO ${qualified} (${colNames.join(", ")}) VALUES (${placeholders}) ON CONFLICT ("id") DO UPDATE SET ${updateAssignments}`;
     return { sql, params };
   }
   async pushFull(collections) {
-    if (!this.pool) throw new KitSyncError("PostgresSyncAdapter is not connected");
+    if (!this.pool)
+      throw new KitSyncError("PostgresSyncAdapter is not connected");
     const client = await this.pool.connect();
     let pushed = 0;
     try {
       await client.query("BEGIN");
-      const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+      const nowIso = /* @__PURE__ */ new Date().toISOString();
       for (const [col, docs] of Object.entries(collections)) {
         await this.ensureTable(client, col);
         for (const doc of docs) {
@@ -7475,7 +8056,7 @@ var PostgresSyncAdapter = class {
             col,
             String(doc._id),
             doc,
-            nowIso
+            nowIso,
           );
           await client.query(sql, params);
           pushed++;
@@ -7486,15 +8067,15 @@ var PostgresSyncAdapter = class {
     } catch (err) {
       try {
         await client.query("ROLLBACK");
-      } catch {
-      }
+      } catch {}
       throw err;
     } finally {
       client.release?.();
     }
   }
   async pushChanges(events) {
-    if (!this.pool) throw new KitSyncError("PostgresSyncAdapter is not connected");
+    if (!this.pool)
+      throw new KitSyncError("PostgresSyncAdapter is not connected");
     if (events.length === 0) return { succeededSeqs: [], failed: [] };
     const client = await this.pool.connect();
     const succeededSeqs = [];
@@ -7507,14 +8088,14 @@ var PostgresSyncAdapter = class {
         if (ev.op === "delete" || ev.tombstone) {
           await client.query(
             `INSERT INTO ${qualified} ("id", "data", "updated_at", "deleted") VALUES ($1, $2, $3, TRUE) ON CONFLICT ("id") DO UPDATE SET "deleted" = TRUE, "updated_at" = EXCLUDED."updated_at"`,
-            [ev.docId, JSON.stringify({ _id: ev.docId }), ev.timestamp]
+            [ev.docId, JSON.stringify({ _id: ev.docId }), ev.timestamp],
           );
         } else if (ev.doc) {
           const { sql, params } = this.buildUpsertSql(
             ev.collection,
             ev.docId,
             ev.doc,
-            ev.timestamp
+            ev.timestamp,
           );
           await client.query(sql, params);
         }
@@ -7525,19 +8106,19 @@ var PostgresSyncAdapter = class {
     } catch (err) {
       try {
         await client.query("ROLLBACK");
-      } catch {
-      }
+      } catch {}
       const msg = err instanceof Error ? err.message : String(err);
       return {
         succeededSeqs: [],
-        failed: events.map((e) => ({ seq: e.seq, error: msg }))
+        failed: events.map((e) => ({ seq: e.seq, error: msg })),
       };
     } finally {
       client.release?.();
     }
   }
   async pullChanges(sinceCursor) {
-    if (!this.pool) throw new KitSyncError("PostgresSyncAdapter is not connected");
+    if (!this.pool)
+      throw new KitSyncError("PostgresSyncAdapter is not connected");
     const collections = this.options.pullCollections ?? [];
     const since = sinceCursor ?? "1970-01-01T00:00:00.000Z";
     const changes = [];
@@ -7546,12 +8127,16 @@ var PostgresSyncAdapter = class {
       const { qualified } = this.tableRef(col);
       const res = await this.pool.query(
         `SELECT "id", "data", "updated_at", "deleted" FROM ${qualified} WHERE "updated_at" > $1 ORDER BY "updated_at" ASC`,
-        [since]
+        [since],
       );
       for (const row of res.rows) {
-        const updatedIso = row.updated_at instanceof Date ? row.updated_at.toISOString() : String(row.updated_at);
+        const updatedIso =
+          row.updated_at instanceof Date
+            ? row.updated_at.toISOString()
+            : String(row.updated_at);
         if (!latestIso || updatedIso > latestIso) latestIso = updatedIso;
-        const parsedData = typeof row.data === "string" ? JSON.parse(row.data) : row.data;
+        const parsedData =
+          typeof row.data === "string" ? JSON.parse(row.data) : row.data;
         const deleted = Boolean(row.deleted);
         changes.push({
           collection: col,
@@ -7559,7 +8144,7 @@ var PostgresSyncAdapter = class {
           op: deleted ? "delete" : "update",
           doc: deleted ? void 0 : parsedData,
           updatedAt: updatedIso,
-          tombstone: deleted
+          tombstone: deleted,
         });
       }
     }
@@ -7601,7 +8186,7 @@ var SyncManager = class {
     if (!a) {
       throw new KitSyncError(
         `Sync adapter "${adapterId}" is not registered`,
-        "KITDB_SYNC_ADAPTER_MISSING"
+        "KITDB_SYNC_ADAPTER_MISSING",
       );
     }
     return a;
@@ -7609,7 +8194,7 @@ var SyncManager = class {
   listAdapters() {
     return Array.from(this.adapters.values()).map((a) => ({
       id: a.id,
-      type: a.type
+      type: a.type,
     }));
   }
   getCheckpoint(adapterId) {
@@ -7621,13 +8206,15 @@ var SyncManager = class {
         lastPullCursor: null,
         lastSyncedAt: null,
         totalPushed: 0,
-        totalPulled: 0
+        totalPulled: 0,
       };
     }
     return JSON.parse(raw);
   }
   saveCheckpoint(cp) {
-    this.host.getEngine().put(`${CP_PREFIX}${cp.adapterId}`, JSON.stringify(cp), true);
+    this.host
+      .getEngine()
+      .put(`${CP_PREFIX}${cp.adapterId}`, JSON.stringify(cp), true);
   }
   resetCheckpoint(adapterId) {
     this.host.assertPermission?.("sync", adapterId);
@@ -7636,13 +8223,16 @@ var SyncManager = class {
     engine.batch(
       [
         { type: "del", key: `${CP_PREFIX}${adapterId}` },
-        ...retries.map((r) => ({ type: "del", key: r.key }))
+        ...retries.map((r) => ({ type: "del", key: r.key })),
       ],
-      true
+      true,
     );
   }
   getRetryQueue(adapterId) {
-    return this.host.getEngine().scan({ prefix: `${RETRY_PREFIX}${adapterId}:` }).map((e) => JSON.parse(e.value));
+    return this.host
+      .getEngine()
+      .scan({ prefix: `${RETRY_PREFIX}${adapterId}:` })
+      .map((e) => JSON.parse(e.value));
   }
   /**
    * Perform an initial full synchronization of all collections (or specified collections)
@@ -7674,11 +8264,11 @@ var SyncManager = class {
             fakeSeq++;
             items.push({
               seq: fakeSeq,
-              timestamp: (/* @__PURE__ */ new Date()).toISOString(),
+              timestamp: /* @__PURE__ */ new Date().toISOString(),
               collection: col,
               docId: String(doc._id),
               op: "insert",
-              doc
+              doc,
             });
           }
         }
@@ -7689,18 +8279,20 @@ var SyncManager = class {
       }
       const cp = this.getCheckpoint(adapterId);
       cp.lastPushedSeq = currentSeq;
-      cp.lastSyncedAt = (/* @__PURE__ */ new Date()).toISOString();
+      cp.lastSyncedAt = /* @__PURE__ */ new Date().toISOString();
       cp.totalPushed += pushed;
       delete cp.lastError;
       this.saveCheckpoint(cp);
       const durationMs = Math.round((performance.now() - start) * 100) / 100;
       this.host.recordSyncMetric?.(pushed, durationMs, 0);
-      this.host.getAuditLogger?.().record(
-        "sync.full",
-        "success",
-        { adapterId, pushed, checkpointSeq: currentSeq },
-        adapterId
-      );
+      this.host
+        .getAuditLogger?.()
+        .record(
+          "sync.full",
+          "success",
+          { adapterId, pushed, checkpointSeq: currentSeq },
+          adapterId,
+        );
       return { pushed, checkpointSeq: currentSeq, durationMs };
     } finally {
       if (adapter.disconnect) await adapter.disconnect();
@@ -7726,15 +8318,17 @@ var SyncManager = class {
     try {
       const now = Date.now();
       const queued = this.getRetryQueue(adapterId).filter(
-        (q) => q.attempts < q.maxAttempts && (options.ignoreBackoff || q.nextRetryAt <= now)
+        (q) =>
+          q.attempts < q.maxAttempts &&
+          (options.ignoreBackoff || q.nextRetryAt <= now),
       );
       if (queued.length > 0) {
         const retryResult = await adapter.pushChanges(
-          queued.map((q) => q.item)
+          queued.map((q) => q.item),
         );
         const succeededSet = new Set(retryResult.succeededSeqs);
         const failMap = new Map(
-          retryResult.failed.map((f) => [f.seq, f.error])
+          retryResult.failed.map((f) => [f.seq, f.error]),
         );
         for (const q of queued) {
           if (succeededSet.has(q.seq)) {
@@ -7747,8 +8341,9 @@ var SyncManager = class {
             const updated = {
               ...q,
               attempts: nextAttempts,
-              nextRetryAt: Date.now() + baseBackoffMs * Math.pow(2, nextAttempts - 1),
-              lastError: errMsg
+              nextRetryAt:
+                Date.now() + baseBackoffMs * Math.pow(2, nextAttempts - 1),
+              lastError: errMsg,
             };
             engine.put(retryKey(adapterId, q.seq), JSON.stringify(updated));
             failedCount++;
@@ -7758,7 +8353,7 @@ var SyncManager = class {
       }
       const newEvents = this.host.getChangeLog().readSince(cp.lastPushedSeq, {
         collections: options.collections,
-        excludeOrigin: `sync:${adapterId}`
+        excludeOrigin: `sync:${adapterId}`,
       });
       let highestProcessedSeq = cp.lastPushedSeq;
       for (let i = 0; i < newEvents.length; i += batchSize) {
@@ -7770,7 +8365,7 @@ var SyncManager = class {
           docId: ev.docId,
           op: ev.op,
           doc: ev.docJson ? deserializeDoc(ev.docJson) : void 0,
-          tombstone: ev.tombstone
+          tombstone: ev.tombstone,
         }));
         const res = await adapter.pushChanges(items);
         const succeededSet = new Set(res.succeededSeqs);
@@ -7788,16 +8383,19 @@ var SyncManager = class {
               attempts: 1,
               maxAttempts: maxRetries,
               nextRetryAt: Date.now() + baseBackoffMs,
-              lastError: errMsg
+              lastError: errMsg,
             };
-            engine.put(retryKey(adapterId, item.seq), JSON.stringify(retryEntry));
+            engine.put(
+              retryKey(adapterId, item.seq),
+              JSON.stringify(retryEntry),
+            );
             failedCount++;
             errors.push({ seq: item.seq, error: errMsg });
           }
         }
       }
       cp.lastPushedSeq = highestProcessedSeq;
-      cp.lastSyncedAt = (/* @__PURE__ */ new Date()).toISOString();
+      cp.lastSyncedAt = /* @__PURE__ */ new Date().toISOString();
       cp.totalPushed += pushed;
       if (errors.length > 0) {
         cp.lastError = errors[errors.length - 1].error;
@@ -7807,12 +8405,20 @@ var SyncManager = class {
       this.saveCheckpoint(cp);
       const durationMs = Math.round((performance.now() - start) * 100) / 100;
       this.host.recordSyncMetric?.(pushed, durationMs, failedCount);
-      this.host.getAuditLogger?.().record(
-        "sync.push",
-        failedCount === 0 ? "success" : "failure",
-        { adapterId, pushed, retried, failed: failedCount, lastPushedSeq: cp.lastPushedSeq },
-        adapterId
-      );
+      this.host
+        .getAuditLogger?.()
+        .record(
+          "sync.push",
+          failedCount === 0 ? "success" : "failure",
+          {
+            adapterId,
+            pushed,
+            retried,
+            failed: failedCount,
+            lastPushedSeq: cp.lastPushedSeq,
+          },
+          adapterId,
+        );
       return {
         adapterId,
         pushed,
@@ -7821,7 +8427,7 @@ var SyncManager = class {
         queuedForRetry: this.getRetryQueue(adapterId).length,
         lastPushedSeq: cp.lastPushedSeq,
         durationMs,
-        errors
+        errors,
       };
     } finally {
       if (adapter.disconnect) await adapter.disconnect();
@@ -7838,7 +8444,7 @@ var SyncManager = class {
     if (!adapter.pullChanges) {
       throw new KitSyncError(
         `Sync adapter "${adapterId}" does not support pulling changes`,
-        "KITDB_SYNC_PULL_UNSUPPORTED"
+        "KITDB_SYNC_PULL_UNSUPPORTED",
       );
     }
     const cp = this.getCheckpoint(adapterId);
@@ -7851,9 +8457,11 @@ var SyncManager = class {
     if (adapter.connect) await adapter.connect();
     try {
       const pullRes = await adapter.pullChanges(cp.lastPullCursor);
-      const changes = options.collections ? pullRes.changes.filter(
-        (c) => options.collections.includes(c.collection)
-      ) : pullRes.changes;
+      const changes = options.collections
+        ? pullRes.changes.filter((c) =>
+            options.collections.includes(c.collection),
+          )
+        : pullRes.changes;
       for (const remote of changes) {
         const localRaw = engine.get(`doc:${remote.collection}:${remote.docId}`);
         const localDoc = localRaw ? deserializeDoc(localRaw) : null;
@@ -7886,24 +8494,26 @@ var SyncManager = class {
           } else {
             engine.put(
               `doc:${remote.collection}:${remote.docId}`,
-              serializeDoc(withId)
+              serializeDoc(withId),
             );
           }
           applied++;
         }
       }
       cp.lastPullCursor = pullRes.nextCursor;
-      cp.lastSyncedAt = (/* @__PURE__ */ new Date()).toISOString();
+      cp.lastSyncedAt = /* @__PURE__ */ new Date().toISOString();
       cp.totalPulled += applied;
       this.saveCheckpoint(cp);
       const durationMs = Math.round((performance.now() - start) * 100) / 100;
       this.host.recordSyncMetric?.(applied, durationMs, 0);
-      this.host.getAuditLogger?.().record(
-        "sync.pull",
-        "success",
-        { adapterId, pulled: changes.length, applied, conflicts, skipped },
-        adapterId
-      );
+      this.host
+        .getAuditLogger?.()
+        .record(
+          "sync.pull",
+          "success",
+          { adapterId, pulled: changes.length, applied, conflicts, skipped },
+          adapterId,
+        );
       return {
         adapterId,
         pulled: changes.length,
@@ -7911,7 +8521,7 @@ var SyncManager = class {
         conflicts,
         skipped,
         nextCursor: pullRes.nextCursor,
-        durationMs
+        durationMs,
       };
     } finally {
       if (adapter.disconnect) await adapter.disconnect();
@@ -7923,13 +8533,15 @@ var SyncManager = class {
         collection: remote.collection,
         docId: remote.docId,
         localDoc,
-        remoteChange: remote
+        remoteChange: remote,
       });
     }
     if (policy === "local-wins") return "local";
     if (policy === "remote-wins") return "remote";
     const localMs = getUpdatedMs(localDoc);
-    const remoteMs = remote.updatedAt ? new Date(remote.updatedAt).getTime() : getUpdatedMs(remote.doc);
+    const remoteMs = remote.updatedAt
+      ? new Date(remote.updatedAt).getTime()
+      : getUpdatedMs(remote.doc);
     return remoteMs >= localMs ? "remote" : "local";
   }
   async syncBidirectional(adapterId, options = {}) {
@@ -7957,9 +8569,7 @@ var LockManager = class {
       const timer = setTimeout(() => {
         const idx = queue.findIndex((w) => w.txId === txId);
         if (idx >= 0) queue.splice(idx, 1);
-        reject(
-          new KitTransactionTimeoutError(txId, timeoutMs)
-        );
+        reject(new KitTransactionTimeoutError(txId, timeoutMs));
       }, timeoutMs);
       timer.unref();
       queue.push({ txId, resolve, reject, timer });
@@ -8019,7 +8629,9 @@ var TransactionSession = class {
       throw new KitTransactionError("Transaction is already active");
     }
     if (this.state === "ended") {
-      throw new KitTransactionError("Cannot start transaction on ended session");
+      throw new KitTransactionError(
+        "Cannot start transaction on ended session",
+      );
     }
     this.options = {
       lockMode: options.lockMode ?? "optimistic",
@@ -8027,16 +8639,24 @@ var TransactionSession = class {
       idempotencyKey: options.idempotencyKey,
       maxRetries: options.maxRetries ?? 3,
       sync: options.sync,
-      lockResources: options.lockResources
+      lockResources: options.lockResources,
     };
     this.staged.clear();
     this.readSet.clear();
     this.scanPrefixes.clear();
     this.timedOut = false;
-    if (this.options.lockMode === "pessimistic" && this.options.lockResources && this.options.lockResources.length > 0) {
+    if (
+      this.options.lockMode === "pessimistic" &&
+      this.options.lockResources &&
+      this.options.lockResources.length > 0
+    ) {
       const sorted = [...this.options.lockResources].sort();
       for (const res of sorted) {
-        await this.manager.locks.acquire(res, this.txId, this.options.timeoutMs);
+        await this.manager.locks.acquire(
+          res,
+          this.txId,
+          this.options.timeoutMs,
+        );
       }
     }
     this.snapshot = this.engine.createSnapshot();
@@ -8058,15 +8678,18 @@ var TransactionSession = class {
     if (this.timedOut) {
       throw new KitTransactionTimeoutError(
         this.txId,
-        this.options.timeoutMs ?? 0
+        this.options.timeoutMs ?? 0,
       );
     }
     if (this.state !== "active" || !this.snapshot) {
       throw new KitTransactionError(
-        `Transaction ${this.txId} is not active (state: ${this.state})`
+        `Transaction ${this.txId} is not active (state: ${this.state})`,
       );
     }
-    if (this.options.timeoutMs && Date.now() - this.startedAt > this.options.timeoutMs) {
+    if (
+      this.options.timeoutMs &&
+      Date.now() - this.startedAt > this.options.timeoutMs
+    ) {
       this.timedOut = true;
       this.manager.recordTimeout();
       this.abortInternal();
@@ -8081,7 +8704,7 @@ var TransactionSession = class {
     await this.manager.locks.acquire(
       resource,
       this.txId,
-      this.options.timeoutMs ?? 1e4
+      this.options.timeoutMs ?? 1e4,
     );
   }
   get(key) {
@@ -8105,7 +8728,7 @@ var TransactionSession = class {
       gte: options.gte,
       gt: options.gt,
       lte: options.lte,
-      lt: options.lt
+      lt: options.lt,
     });
     const merged = /* @__PURE__ */ new Map();
     for (const e of baseEntries) {
@@ -8126,14 +8749,18 @@ var TransactionSession = class {
         merged.set(k, v);
       }
     }
-    const keys = Array.from(merged.keys()).sort(
-      (a, b) => a < b ? -1 : a > b ? 1 : 0
+    const keys = Array.from(merged.keys()).sort((a, b) =>
+      a < b ? -1 : a > b ? 1 : 0,
     );
     if (options.reverse) keys.reverse();
     const out = [];
     for (const k of keys) {
       out.push({ key: k, value: merged.get(k) });
-      if (options.limit !== void 0 && options.limit >= 0 && out.length >= options.limit) {
+      if (
+        options.limit !== void 0 &&
+        options.limit >= 0 &&
+        out.length >= options.limit
+      ) {
         break;
       }
     }
@@ -8162,7 +8789,7 @@ var TransactionSession = class {
           this.abortInternal();
           throw new KitTransactionConflictError(
             `Optimistic concurrency conflict on key "${key}" in transaction ${this.txId}`,
-            key
+            key,
           );
         }
       }
@@ -8181,7 +8808,7 @@ var TransactionSession = class {
           this.abortInternal();
           throw new KitTransactionConflictError(
             `Idempotency key "${this.options.idempotencyKey}" was already committed`,
-            idemKey
+            idemKey,
           );
         }
         ops.push({
@@ -8189,9 +8816,9 @@ var TransactionSession = class {
           key: idemKey,
           value: JSON.stringify({
             txId: this.txId,
-            committedAt: (/* @__PURE__ */ new Date()).toISOString(),
-            result: idempotentResult ?? null
-          })
+            committedAt: /* @__PURE__ */ new Date().toISOString(),
+            result: idempotentResult ?? null,
+          }),
         });
       }
       if (ops.length > 0) {
@@ -8221,8 +8848,7 @@ var TransactionSession = class {
     if (this.snapshot) {
       try {
         this.snapshot.release();
-      } catch {
-      }
+      } catch {}
       this.snapshot = null;
     }
     this.staged.clear();
@@ -8247,7 +8873,7 @@ var TransactionManager = class {
     aborted: 0,
     conflicts: 0,
     timeouts: 0,
-    idempotentHits: 0
+    idempotentHits: 0,
   };
   constructor(getEngine) {
     this.getEngine = getEngine;
@@ -8312,7 +8938,10 @@ var TransactionManager = class {
         return result;
       } catch (err) {
         await session.endSession();
-        if (err instanceof KitTransactionConflictError && attempt < maxRetries) {
+        if (
+          err instanceof KitTransactionConflictError &&
+          attempt < maxRetries
+        ) {
           if (options.idempotencyKey) {
             const cached = this.getIdempotentResult(options.idempotencyKey);
             if (cached.found) {
@@ -8335,7 +8964,7 @@ var TransactionManager = class {
   getStats() {
     return {
       active: this.activeSessions.size,
-      ...this.stats
+      ...this.stats,
     };
   }
 };
@@ -8359,7 +8988,7 @@ var BackgroundWorkerManager = class {
       consecutiveFailures: 0,
       lastRunAt: null,
       lastSuccessAt: null,
-      lastError: null
+      lastError: null,
     });
     return this;
   }
@@ -8394,7 +9023,7 @@ var BackgroundWorkerManager = class {
   async executeOnce(w) {
     w.inFlight = true;
     w.runCount++;
-    w.lastRunAt = (/* @__PURE__ */ new Date()).toISOString();
+    w.lastRunAt = /* @__PURE__ */ new Date().toISOString();
     const maxRetries = w.def.maxRetries ?? 0;
     const retryDelay = w.def.retryDelayMs ?? 500;
     const promise = (async () => {
@@ -8404,7 +9033,7 @@ var BackgroundWorkerManager = class {
           await w.def.task();
           w.successCount++;
           w.consecutiveFailures = 0;
-          w.lastSuccessAt = (/* @__PURE__ */ new Date()).toISOString();
+          w.lastSuccessAt = /* @__PURE__ */ new Date().toISOString();
           w.lastError = null;
           return;
         } catch (err) {
@@ -8457,7 +9086,7 @@ var BackgroundWorkerManager = class {
         new Promise((resolve) => {
           const t = setTimeout(resolve, graceTimeoutMs);
           t.unref();
-        })
+        }),
       ]);
     }
   }
@@ -8475,11 +9104,13 @@ var BackgroundWorkerManager = class {
       consecutiveFailures: w.consecutiveFailures,
       lastRunAt: w.lastRunAt,
       lastSuccessAt: w.lastSuccessAt,
-      lastError: w.lastError
+      lastError: w.lastError,
     };
   }
   getAllStatuses() {
-    return Array.from(this.workers.keys()).map((name) => this.getStatus(name)).filter(Boolean);
+    return Array.from(this.workers.keys())
+      .map((name) => this.getStatus(name))
+      .filter(Boolean);
   }
 };
 
@@ -8491,7 +9122,12 @@ function extractObjectRefsFromValue(value, out) {
     return;
   }
   const obj = value;
-  if (typeof obj.bucket === "string" && typeof obj.objectId === "string" && obj.bucket.length > 0 && obj.objectId.length > 0) {
+  if (
+    typeof obj.bucket === "string" &&
+    typeof obj.objectId === "string" &&
+    obj.bucket.length > 0 &&
+    obj.objectId.length > 0
+  ) {
     out.push({ bucket: obj.bucket, objectId: obj.objectId });
     return;
   }
@@ -8533,73 +9169,96 @@ var KitDB = class _KitDB {
     this.purposeKeys = options._purposeKeys ?? null;
     this.recoveryKey = options._recoveryKey;
     this.remoteEngine = options._remoteEngine ?? null;
-    this.rawEngine = this.remoteEngine ?? createStorageEngine(location, options.engine ?? "auto", options);
-    const dbEncryption = this.purposeKeys ? new KeyRing({
-      key: this.purposeKeys.databaseKey,
-      keyId: this.purposeKeys.keyId
-    }) : options.encryption;
+    this.rawEngine =
+      this.remoteEngine ??
+      createStorageEngine(location, options.engine ?? "auto", options);
+    const dbEncryption = this.purposeKeys
+      ? new KeyRing({
+          key: this.purposeKeys.databaseKey,
+          keyId: this.purposeKeys.keyId,
+        })
+      : options.encryption;
     if (dbEncryption) {
       this.encryptedEngine = new EncryptedStorageEngine(
         this.rawEngine,
-        dbEncryption
+        dbEncryption,
       );
       this.engine = this.encryptedEngine;
     } else {
       this.encryptedEngine = null;
       this.engine = this.rawEngine;
     }
-    this.fieldKeyRing = this.purposeKeys ? new KeyRing({
-      key: this.purposeKeys.fieldKey,
-      keyId: this.purposeKeys.keyId
-    }) : options.encryption ? options.encryption instanceof KeyRing ? options.encryption : new KeyRing(options.encryption) : null;
+    this.fieldKeyRing = this.purposeKeys
+      ? new KeyRing({
+          key: this.purposeKeys.fieldKey,
+          keyId: this.purposeKeys.keyId,
+        })
+      : options.encryption
+        ? options.encryption instanceof KeyRing
+          ? options.encryption
+          : new KeyRing(options.encryption)
+        : null;
     this.jwt = this.purposeKeys ? new KitJwt(this.purposeKeys.jwtKey) : null;
     this.accessControl = new AccessController(options.accessControl);
     this.metrics = new MetricsCollector();
     this.audit = new AuditLogger(
       () => this.getEngine(),
-      () => this.accessControl.getPrincipal()?.id ?? "system"
+      () => this.accessControl.getPrincipal()?.id ?? "system",
     );
     this.changeLog = new ChangeLog(() => this.getEngine(), {
-      enabled: options.changeTracking ?? (this.provider === "local" ? true : false),
-      originId: options.originId ?? "local"
+      enabled:
+        options.changeTracking ?? (this.provider === "local" ? true : false),
+      originId: options.originId ?? "local",
     });
     this.transactions = new TransactionManager(() => this.getEngine());
     this.migrations = new MigrationManager(
       () => this.getEngine(),
       (name) => this.models.get(name),
-      this.transactions
+      this.transactions,
     );
     this.backups = new BackupManager({
       getEngine: () => this.getEngine(),
       getChangeLog: () => this.changeLog,
-      assertPermission: (action, resource) => this.accessControl.assertPermission(action, resource),
+      assertPermission: (action, resource) =>
+        this.accessControl.assertPermission(action, resource),
       getAuditLogger: () => this.audit,
-      recordBackupMetric: (kind, bytes, ms) => this.metrics.recordBackup(kind, bytes, ms)
+      recordBackupMetric: (kind, bytes, ms) =>
+        this.metrics.recordBackup(kind, bytes, ms),
     });
-    this.managedBackup = this.provider === "local" && options._managedBackupConfig ? new ManagedDatabaseBackupService(
-      this.backups,
-      location,
-      options._managedBackupConfig
-    ) : null;
+    this.managedBackup =
+      this.provider === "local" && options._managedBackupConfig
+        ? new ManagedDatabaseBackupService(
+            this.backups,
+            location,
+            options._managedBackupConfig,
+          )
+        : null;
     this.sync = new SyncManager({
       getEngine: () => this.getEngine(),
       getChangeLog: () => this.changeLog,
       getModelByCollection: (col) => this.getModelByCollection(col),
       listCollections: () => this.listCollections(),
-      assertPermission: (action, resource) => this.accessControl.assertPermission(action, resource),
+      assertPermission: (action, resource) =>
+        this.accessControl.assertPermission(action, resource),
       getAuditLogger: () => this.audit,
-      recordSyncMetric: (events, ms, failed) => this.metrics.recordSync(events, ms, failed)
+      recordSyncMetric: (events, ms, failed) =>
+        this.metrics.recordSync(events, ms, failed),
     });
-    const defaultObjectsPath = location === ":memory:" || this.provider !== "local" ? path10.join(process.cwd(), ".kitdb-objects") : path10.join(path10.resolve(location), "objects");
-    const objectKeyRing = this.purposeKeys ? new KeyRing({
-      key: this.purposeKeys.objectKey,
-      keyId: this.purposeKeys.keyId
-    }) : options.storage?.encryption;
+    const defaultObjectsPath =
+      location === ":memory:" || this.provider !== "local"
+        ? path10.join(process.cwd(), ".kitdb-objects")
+        : path10.join(path10.resolve(location), "objects");
+    const objectKeyRing = this.purposeKeys
+      ? new KeyRing({
+          key: this.purposeKeys.objectKey,
+          keyId: this.purposeKeys.keyId,
+        })
+      : options.storage?.encryption;
     this.storage = new ObjectStorageManager({
       provider: "local",
       path: defaultObjectsPath,
       ...options.storage,
-      encryption: objectKeyRing
+      encryption: objectKeyRing,
     });
     this.workers = new BackgroundWorkerManager();
     this.recovery = new RecoveryManager({
@@ -8613,7 +9272,7 @@ var KitDB = class _KitDB {
       },
       close: async () => {
         if (this.engine.isOpen()) this.engine.close();
-      }
+      },
     });
   }
   /**
@@ -8640,17 +9299,23 @@ var KitDB = class _KitDB {
         } else {
           throw new KitAccessDeniedError(
             "connect",
-            "Protected local database requires database.auth credentials or recoveryKey"
+            "Protected local database requires database.auth credentials or recoveryKey",
           );
         }
       }
-      const backupConfig = dbCfg.backup ? {
-        ...dbCfg.backup,
-        encryption: dbCfg.backup.encryption ?? (purposeKeys ? new KeyRing({
-          key: purposeKeys.backupKey,
-          keyId: purposeKeys.keyId
-        }) : void 0)
-      } : void 0;
+      const backupConfig = dbCfg.backup
+        ? {
+            ...dbCfg.backup,
+            encryption:
+              dbCfg.backup.encryption ??
+              (purposeKeys
+                ? new KeyRing({
+                    key: purposeKeys.backupKey,
+                    keyId: purposeKeys.keyId,
+                  })
+                : void 0),
+          }
+        : void 0;
       const db2 = new _KitDB(dbPath, {
         engine: dbCfg.engine ?? "auto",
         durability: dbCfg.durability ?? "balanced",
@@ -8663,7 +9328,7 @@ var KitDB = class _KitDB {
         _purposeKeys: purposeKeys,
         _recoveryKey: recoveryKey,
         _configWarnings: validation.warnings,
-        _managedBackupConfig: backupConfig
+        _managedBackupConfig: backupConfig,
       });
       await db2.open();
       if (dbCfg.sync) {
@@ -8677,8 +9342,8 @@ var KitDB = class _KitDB {
               database: s.database,
               collectionMap: s.collectionMap,
               requireTls: s.requireTls,
-              client: s.mongoClient
-            })
+              client: s.mongoClient,
+            }),
           );
         } else if (s.provider === "postgresql") {
           db2.sync.registerAdapter(
@@ -8689,15 +9354,15 @@ var KitDB = class _KitDB {
               tableMap: s.tableMap,
               relationalColumns: s.relationalColumns,
               requireTls: s.requireTls,
-              pool: s.pgPool
-            })
+              pool: s.pgPool,
+            }),
           );
         } else if (s.provider === "filesystem") {
           db2.sync.registerAdapter(
             new FilesystemSyncAdapter({
               id: adapterId,
-              destination: s.path
-            })
+              destination: s.path,
+            }),
           );
         }
         if (s.interval && s.interval > 0) {
@@ -8707,7 +9372,7 @@ var KitDB = class _KitDB {
             maxRetries: 2,
             task: async () => {
               await db2.sync.push(adapterId);
-            }
+            },
           });
           db2.workers.start("db-sync");
         }
@@ -8721,7 +9386,7 @@ var KitDB = class _KitDB {
           maxRetries: 1,
           task: async () => {
             await db2.managedBackup.runManagedBackup({ type: "full" });
-          }
+          },
         });
         db2.workers.start("db-backup");
       }
@@ -8732,18 +9397,22 @@ var KitDB = class _KitDB {
           maxRetries: 2,
           task: async () => {
             await db2.storage.runObjectBackup();
-          }
+          },
         });
         db2.workers.start("object-backup");
       }
       if (dbCfg.healthMonitor !== false) {
-        const hmInterval = typeof dbCfg.healthMonitor === "object" && dbCfg.healthMonitor.intervalMs ? dbCfg.healthMonitor.intervalMs : 3e4;
+        const hmInterval =
+          typeof dbCfg.healthMonitor === "object" &&
+          dbCfg.healthMonitor.intervalMs
+            ? dbCfg.healthMonitor.intervalMs
+            : 3e4;
         db2.workers.register({
           name: "health-monitor",
           intervalMs: hmInterval,
           task: () => {
             db2.healthCheck({ verifyIntegrity: false });
-          }
+          },
         });
         db2.workers.start("health-monitor");
       }
@@ -8755,7 +9424,7 @@ var KitDB = class _KitDB {
       database: dbCfg.database,
       schema: dbCfg.schema,
       mongoClient: dbCfg.mongoClient,
-      pgPool: dbCfg.pgPool
+      pgPool: dbCfg.pgPool,
     });
     await remoteEngine.connectRemote();
     const db = new _KitDB(validation.resolvedUri, {
@@ -8764,7 +9433,7 @@ var KitDB = class _KitDB {
       changeTracking: false,
       _provider: dbCfg.provider,
       _remoteEngine: remoteEngine,
-      _configWarnings: validation.warnings
+      _configWarnings: validation.warnings,
     });
     if (db.storage.hasBackupDestination()) {
       db.workers.register({
@@ -8773,7 +9442,7 @@ var KitDB = class _KitDB {
         maxRetries: 2,
         task: async () => {
           await db.storage.runObjectBackup();
-        }
+        },
       });
       db.workers.start("object-backup");
     }
@@ -8807,7 +9476,7 @@ var KitDB = class _KitDB {
     if (this.locked) {
       throw new KitAccessDeniedError(
         "open",
-        "Database is locked. Call db.unlock(credentials) first."
+        "Database is locked. Call db.unlock(credentials) first.",
       );
     }
     this.engine.open();
@@ -8836,20 +9505,23 @@ var KitDB = class _KitDB {
     if (!this.vault) {
       throw new KitDBError(
         "This database does not have a local authentication vault configured",
-        "KITDB_NO_AUTH_VAULT"
+        "KITDB_NO_AUTH_VAULT",
       );
     }
-    const keys = "recoveryKey" in creds ? this.vault.unlockWithRecoveryKey(creds.recoveryKey) : this.vault.initializeOrUnlock(creds).keys;
+    const keys =
+      "recoveryKey" in creds
+        ? this.vault.unlockWithRecoveryKey(creds.recoveryKey)
+        : this.vault.initializeOrUnlock(creds).keys;
     this.purposeKeys = keys;
     this.fieldKeyRing = new KeyRing({ key: keys.fieldKey, keyId: keys.keyId });
     this.jwt = new KitJwt(keys.jwtKey);
     this.storage.setKeyRing(
-      new KeyRing({ key: keys.objectKey, keyId: keys.keyId })
+      new KeyRing({ key: keys.objectKey, keyId: keys.keyId }),
     );
     if (this.encryptedEngine) {
       this.encryptedEngine.keyRing.addAndActivateKey(
         keys.keyId,
-        keys.databaseKey
+        keys.databaseKey,
       );
     }
     this.locked = false;
@@ -8900,13 +9572,13 @@ var KitDB = class _KitDB {
     if (!this.encryptedEngine) {
       throw new KitDBError(
         "Encryption at rest is not enabled on this KitDB instance",
-        "KITDB_NOT_ENCRYPTED"
+        "KITDB_NOT_ENCRYPTED",
       );
     }
     const result = this.encryptedEngine.rotateKey(newKeyId, newKey);
     this.audit.record("security.key_rotate", "success", {
       newKeyId,
-      reencryptedCount: result.reencryptedCount
+      reencryptedCount: result.reencryptedCount,
     });
     return result;
   }
@@ -8920,8 +9592,7 @@ var KitDB = class _KitDB {
       try {
         const doc = deserializeDoc(entry.value);
         extractObjectRefsFromValue(doc, refs);
-      } catch {
-      }
+      } catch {}
     }
     return this.storage.verifyReferences(refs);
   }
@@ -8939,17 +9610,14 @@ var KitDB = class _KitDB {
       if (!existing) {
         throw new KitDBError(
           `Model "${name}" has not been registered.`,
-          "KITDB_MISSING_MODEL"
+          "KITDB_MISSING_MODEL",
         );
       }
       return existing;
     }
-    const kitSchema = schema instanceof Schema ? schema : new Schema(schema, options);
-    const created = createModel(
-      this,
-      name,
-      kitSchema
-    );
+    const kitSchema =
+      schema instanceof Schema ? schema : new Schema(schema, options);
+    const created = createModel(this, name, kitSchema);
     this.models.set(name, created);
     return created;
   }
@@ -9059,21 +9727,33 @@ var KitDB = class _KitDB {
     const checks = {
       databaseOpen: {
         ok: storage.isOpen && !this.locked,
-        detail: this.locked ? "Database is locked" : storage.isOpen ? "Database is open" : "Database is closed"
+        detail: this.locked
+          ? "Database is locked"
+          : storage.isOpen
+            ? "Database is open"
+            : "Database is closed",
       },
-      writeProbe: { ok: false }
+      writeProbe: { ok: false },
     };
     if (this.provider === "local" && this.location !== ":memory:") {
       const cap = checkDiskCapacity(this.location, 1024 * 1024);
       checks.diskCapacity = {
         ok: cap.ok,
-        detail: cap.freeBytes !== void 0 ? `${Math.round(cap.freeBytes / (1024 * 1024))} MB free` : "Capacity check OK"
+        detail:
+          cap.freeBytes !== void 0
+            ? `${Math.round(cap.freeBytes / (1024 * 1024))} MB free`
+            : "Capacity check OK",
       };
     }
-    const failedWorkers = this.workers.getAllStatuses().filter((w) => w.consecutiveFailures > 0);
+    const failedWorkers = this.workers
+      .getAllStatuses()
+      .filter((w) => w.consecutiveFailures > 0);
     checks.backgroundWorkers = {
       ok: failedWorkers.length === 0,
-      detail: failedWorkers.length === 0 ? `${this.workers.getAllStatuses().length} worker(s) healthy` : `Failing workers: ${failedWorkers.map((w) => w.name).join(", ")}`
+      detail:
+        failedWorkers.length === 0
+          ? `${this.workers.getAllStatuses().length} worker(s) healthy`
+          : `Failing workers: ${failedWorkers.map((w) => w.name).join(", ")}`,
     };
     let integrity;
     if (storage.isOpen && !this.locked) {
@@ -9085,33 +9765,43 @@ var KitDB = class _KitDB {
         this.engine.del(probeKey);
         checks.writeProbe = {
           ok: readBack === probeVal,
-          detail: readBack === probeVal ? "Read/write probe OK" : "Probe value mismatch"
+          detail:
+            readBack === probeVal
+              ? "Read/write probe OK"
+              : "Probe value mismatch",
         };
       } catch (err) {
         checks.writeProbe = {
           ok: false,
-          detail: err instanceof Error ? err.message : String(err)
+          detail: err instanceof Error ? err.message : String(err),
         };
       }
       if (options.verifyIntegrity) {
         integrity = this.engine.verifyIntegrity();
         checks.integrity = {
           ok: integrity.ok,
-          detail: integrity.ok ? `${integrity.keysVerified} keys verified` : integrity.error
+          detail: integrity.ok
+            ? `${integrity.keysVerified} keys verified`
+            : integrity.error,
         };
       }
     }
     const allOk = Object.values(checks).every((c) => c.ok);
-    const status = !checks.databaseOpen.ok ? "unhealthy" : allOk ? "healthy" : "degraded";
+    const status = !checks.databaseOpen.ok
+      ? "unhealthy"
+      : allOk
+        ? "healthy"
+        : "degraded";
     return {
       status,
-      timestamp: (/* @__PURE__ */ new Date()).toISOString(),
-      engine: this.provider === "local" ? this.engineName : `remote-${this.provider}`,
+      timestamp: /* @__PURE__ */ new Date().toISOString(),
+      engine:
+        this.provider === "local" ? this.engineName : `remote-${this.provider}`,
       storage,
       integrity,
       transactions: txStats,
       metrics: metricsSnap,
-      checks
+      checks,
     };
   }
   async benchmark(options = {}) {
@@ -9122,7 +9812,10 @@ var KitDB = class _KitDB {
     const prefix = `__bench_${Date.now()}:`;
     const t0 = performance.now();
     for (let i = 0; i < records; i++) {
-      engine.put(`${prefix}seq:${i}`, JSON.stringify({ i, payload: "kitdb-bench" }));
+      engine.put(
+        `${prefix}seq:${i}`,
+        JSON.stringify({ i, payload: "kitdb-bench" }),
+      );
     }
     const seqWriteMs = Math.max(performance.now() - t0, 0.01);
     const t1 = performance.now();
@@ -9132,7 +9825,7 @@ var KitDB = class _KitDB {
         ops.push({
           type: "put",
           key: `${prefix}bat:${j}`,
-          value: JSON.stringify({ j, payload: "kitdb-batch" })
+          value: JSON.stringify({ j, payload: "kitdb-batch" }),
         });
       }
       await engine.batchAsync(ops);
@@ -9152,7 +9845,7 @@ var KitDB = class _KitDB {
           await engine.batchAsync([{ type: "put", key: k, value: "ok" }]);
           engine.get(k);
         }
-      })
+      }),
     );
     const concurrentMs = Math.max(performance.now() - t3, 0.01);
     const benchKeys = engine.scan({ prefix });
@@ -9163,13 +9856,13 @@ var KitDB = class _KitDB {
     return {
       records,
       sequentialWriteMs: r(seqWriteMs),
-      sequentialWritesPerSec: r(records / seqWriteMs * 1e3),
+      sequentialWritesPerSec: r((records / seqWriteMs) * 1e3),
       batchWriteMs: r(batchWriteMs),
-      batchWritesPerSec: r(records / batchWriteMs * 1e3),
+      batchWritesPerSec: r((records / batchWriteMs) * 1e3),
       pointReadMs: r(pointReadMs),
-      pointReadsPerSec: r(records / pointReadMs * 1e3),
+      pointReadsPerSec: r((records / pointReadMs) * 1e3),
       concurrentMixedMs: r(concurrentMs),
-      concurrentOpsPerSec: r(perWorker * workers * 2 / concurrentMs * 1e3)
+      concurrentOpsPerSec: r(((perWorker * workers * 2) / concurrentMs) * 1e3),
     };
   }
   async dropDatabase() {
@@ -9223,22 +9916,26 @@ function model(name, schema, options) {
       }
       throw new KitDBError(
         `Model "${name}" is not registered. Call kitdb.connect() and define the model first.`,
-        "KITDB_MISSING_MODEL"
+        "KITDB_MISSING_MODEL",
       );
     }
-    const kitSchema = schema instanceof Schema ? schema : new Schema(schema, options);
+    const kitSchema =
+      schema instanceof Schema ? schema : new Schema(schema, options);
     const lazyHost = {
       getEngine() {
         if (!defaultConnection) {
           throw new KitDBError(
             "KitDB is not connected. Call `await kitdb.connect(...)` before querying.",
-            "KITDB_NOT_CONNECTED"
+            "KITDB_NOT_CONNECTED",
           );
         }
         return defaultConnection.getEngine();
       },
       getModel(targetName) {
-        return defaultConnection?.getModel(targetName) ?? pendingModels.get(targetName)?.model;
+        return (
+          defaultConnection?.getModel(targetName) ??
+          pendingModels.get(targetName)?.model
+        );
       },
       getChangeLog() {
         return defaultConnection.changeLog;
@@ -9251,24 +9948,16 @@ function model(name, schema, options) {
       },
       recordMetric(op, durationMs, details) {
         defaultConnection?.recordMetric(op, durationMs, details);
-      }
+      },
     };
-    const m = createModel(
-      lazyHost,
-      name,
-      kitSchema
-    );
+    const m = createModel(lazyHost, name, kitSchema);
     pendingModels.set(name, {
       schema: kitSchema,
-      model: m
+      model: m,
     });
     return m;
   }
-  return defaultConnection.model(
-    name,
-    schema,
-    options
-  );
+  return defaultConnection.model(name, schema, options);
 }
 function getConnection() {
   return defaultConnection;
@@ -9276,7 +9965,7 @@ function getConnection() {
 var Types = {
   ...SchemaTypes,
   ObjectId,
-  Decimal128
+  Decimal128,
 };
 var kitdb = {
   KitDB,
@@ -9342,8 +10031,8 @@ var kitdb = {
     KitTransactionTimeoutError,
     KitAccessDeniedError,
     KitBackupError,
-    KitSyncError
-  }
+    KitSyncError,
+  },
 };
 var index_default = kitdb;
 export {
@@ -9427,6 +10116,6 @@ export {
   validateExternalTlsUrl,
   validateObjectBackupConfig,
   verifyPassword,
-  z2 as z
+  z2 as z,
 };
 //# sourceMappingURL=index.mjs.map

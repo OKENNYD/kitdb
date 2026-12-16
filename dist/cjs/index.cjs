@@ -6694,6 +6694,9 @@ async function trySharpConvert(input, opts) {
   try {
     const modName = "sharp";
     const sharpMod = await import(modName);
+    sharpMod.default.block({
+  operation: ["VipsForeignLoadSvg"]
+});
     const sharpFn = sharpMod.default ?? sharpMod;
     if (typeof sharpFn !== "function") return null;
     const minQuality = opts.minQuality ?? 40;

@@ -3,93 +3,485 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KitDB Documentation — Embedded LSM Document Database &amp; Object Storage</title>
-  <link rel="stylesheet" href="./styles.css" />
+  <title>KitDB — Local-First Embedded Document Database &amp; Object Storage</title>
+  <meta name="description" content="KitDB is a local-first embedded C++ LSM-tree document database and object storage platform for Node.js with Mongoose-like schemas compiled to Zod, ACID transactions, envelope encryption, managed backups, and MongoDB/PostgreSQL sync." />
+  <meta name="theme-color" content="#0B0F1A" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="KitDB — Local-First Document Database &amp; Object Storage" />
+  <meta property="og:description" content="Rebranded C++ LSM-tree engine, Zod-backed Mongoose ODM, ACID transactions, encrypted backups, media object storage, and MongoDB/PostgreSQL sync for JS &amp; TS." />
+  <meta property="og:image" content="./assets/og-preview.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="KitDB — Local-First Document Database &amp; Object Storage" />
+  <meta name="twitter:description" content="Native C++ LSM-tree storage engine, Zod ODM, ACID transactions, encrypted object storage, and MongoDB/PostgreSQL sync." />
+  <meta name="twitter:image" content="./assets/og-preview.png" />
+  <link rel="icon" type="image/png" href="./assets/kitdb-icon.png" />
+  <link rel="stylesheet" href="./landing.css" />
 </head>
 <body>
-  <!-- Top Header -->
-  <header class="topbar">
-    <div class="topbar-left">
-      <button id="menuToggle" class="icon-btn mobile-only" aria-label="Toggle menu">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <line x1="3" y1="6" x2="21" y2="6"></line>
-          <line x1="3" y1="12" x2="21" y2="12"></line>
-          <line x1="3" y1="18" x2="21" y2="18"></line>
-        </svg>
-      </button>
-      <a href="#overview" class="brand" data-page="overview">
-        <span class="brand-logo">K</span>
-        <span class="brand-name">KitDB</span>
+  <!-- Sticky Navigation -->
+  <header class="nav">
+    <div class="nav-inner">
+      <a href="./index.html" class="brand">
+        <span class="brand-icon">
+          <img src="./assets/kitdb-icon.png" alt="KitDB Logo" />
+        </span>
+        <span><span class="brand-kit">kit</span><span class="brand-db">db</span></span>
         <span class="version-pill">v2.0</span>
       </a>
-    </div>
 
-    <div class="topbar-center">
-      <button id="searchTrigger" class="search-trigger" aria-label="Search documentation">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-        </svg>
-        <span>Search methods, classes, options...</span>
-        <kbd>Ctrl K</kbd>
-      </button>
-    </div>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#architecture">Architecture</a>
+        <a href="#features">Features</a>
+        <a href="#examples">Examples</a>
+        <a href="./docs.html#overview">Documentation</a>
+        <a href="./docs.html#errors-exports">API Reference</a>
+      </nav>
 
-    <div class="topbar-right">
-      <span class="badge-compat">JS (CJS &amp; ESM) + TS</span>
-      <button id="themeToggle" class="icon-btn" aria-label="Toggle light/dark theme" title="Toggle theme">
-        <svg id="iconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="5"></circle>
-          <line x1="12" y1="1" x2="12" y2="3"></line>
-          <line x1="12" y1="21" x2="12" y2="23"></line>
-          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-          <line x1="1" y1="12" x2="3" y2="12"></line>
-          <line x1="21" y1="12" x2="23" y2="12"></line>
-          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-        </svg>
-        <svg id="iconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;">
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-        </svg>
-      </button>
+      <div class="nav-actions">
+        <button id="themeToggle" class="icon-btn" aria-label="Toggle light/dark theme" title="Toggle theme">
+          <svg id="iconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg id="iconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+        <a href="./docs.html#overview" class="btn btn-primary btn-sm">Get Started &rarr;</a>
+      </div>
     </div>
   </header>
 
-  <!-- Main 3-Column Docs Shell -->
-  <div class="layout">
-    <aside id="sidebar" class="sidebar" aria-label="Sidebar navigation">
-      <nav id="sidebarNav"></nav>
-    </aside>
-    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-glow"></div>
+    <div class="container hero-grid">
+      <div>
+        <div class="hero-brand-row">
+          <div class="hero-emblem">
+            <img src="./assets/kitdb-icon.png" alt="KitDB Official Logo" />
+          </div>
+          <span class="hero-kicker">Native C++ LSM Engine &middot; Zod ODM &middot; JS &amp; TS</span>
+        </div>
 
-    <main class="content-wrap">
-      <article id="docContent" class="doc-article"></article>
-      <footer id="pagePager" class="page-pager"></footer>
-    </main>
+        <h1>
+          Local-first <span class="hl-fox">document database</span> &amp;
+          <span class="hl-cyan">object storage</span> for Node.js
+        </h1>
 
-    <aside class="toc-aside" aria-label="On this page">
-      <div class="toc-title">On this page</div>
-      <ul id="tocList" class="toc-list"></ul>
-    </aside>
-  </div>
+        <p class="hero-sub">
+          Built on a rebranded <span class="hl-mark">C++ LSM-tree core</span> with Mongoose-style schemas compiled to
+          <span class="hl-mark-cyan">Zod under the hood</span>, <strong>ACID transactions</strong>, envelope encryption,
+          managed backups, bucket media storage, and MongoDB &amp; PostgreSQL sync.
+        </p>
 
-  <!-- Search Modal -->
-  <div id="searchModal" class="search-modal" hidden>
-    <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search KitDB documentation">
-      <div class="search-input-row">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-        </svg>
-        <input id="searchInput" type="text" placeholder="Search methods (e.g. withTransaction, toZod, bucket.upload, verifyIntegrity)..." autocomplete="off" />
-        <button id="searchClose" class="kbd-btn">Esc</button>
+        <div class="hero-cta-row">
+          <a href="./docs.html#overview" class="btn btn-primary">Read the Docs &rarr;</a>
+          <a href="./docs.html#connection" class="btn btn-secondary">Connection API</a>
+          <div class="install-pill">
+            <span class="prompt">$</span>
+            <span>npm install kitdb</span>
+            <button class="install-copy" data-copy="npm install kitdb">Copy</button>
+          </div>
+        </div>
+
+        <div class="hero-meta-badges">
+          <span><i class="dot-cyan"></i> CommonJS &amp; ESM + Full TypeScript</span>
+          <span><i class="dot-cyan"></i> Native C++ Node-API Addon</span>
+          <span><i class="dot-cyan"></i> Offline-First Ready</span>
+        </div>
       </div>
-      <div id="searchResults" class="search-results"></div>
-    </div>
-  </div>
 
-  <script src="./docs-data.js"></script>
-  <script src="./app.js"></script>
+      <!-- Hero Interactive Code Card -->
+      <div class="code-window" data-tabs-container="hero">
+        <div class="code-win-bar">
+          <div class="win-dots"><i></i><i></i><i></i></div>
+          <div class="tab-group">
+            <button class="tab-btn active" data-tab="ts">TypeScript</button>
+            <button class="tab-btn" data-tab="esm">JS (ESM)</button>
+            <button class="tab-btn" data-tab="cjs">JS (CJS)</button>
+          </div>
+          <button class="install-copy" data-copy-window="hero">Copy</button>
+        </div>
+
+        <pre data-pane="ts"><code><span class="tok-kw">import</span> { <span class="tok-type">KitDB</span>, <span class="tok-type">Schema</span>, <span class="tok-type">Decimal128</span> } <span class="tok-kw">from</span> <span class="tok-str">'kitdb'</span>;
+
+<span class="tok-kw">const</span> db = <span class="tok-kw">await</span> <span class="tok-type">KitDB</span>.connect({
+  database: {
+    provider: <span class="tok-str">'local'</span>,
+    path: <span class="tok-str">'./Vensale data'</span>,
+    auth: { username: <span class="tok-str">'admin'</span>, password: process.env.DB_PASSWORD! },
+    sync: { provider: <span class="tok-str">'mongodb'</span>, uri: process.env.MONGODB_URI, interval: <span class="tok-num">5000</span> },
+    backup: { provider: <span class="tok-str">'filesystem'</span>, path: <span class="tok-str">'./Vensale data_backup'</span> },
+  },
+  storage: {
+    provider: <span class="tok-str">'local'</span>,
+    path: <span class="tok-str">'./Vensale data/objects'</span>,
+    backup: { provider: <span class="tok-str">'gcs'</span>, bucket: <span class="tok-str">'vensale-objects'</span> },
+    images: { format: <span class="tok-str">'webp'</span>, quality: <span class="tok-num">82</span>, generateThumbnail: <span class="tok-kw">false</span> },
+  },
+});
+
+<span class="tok-kw">const</span> Product = db.model(<span class="tok-str">'Product'</span>, <span class="tok-kw">new</span> <span class="tok-type">Schema</span>({
+  name: { type: <span class="tok-type">String</span>, required: <span class="tok-kw">true</span>, trim: <span class="tok-kw">true</span> },
+  sku: { type: <span class="tok-type">String</span>, required: <span class="tok-kw">true</span>, unique: <span class="tok-kw">true</span>, uppercase: <span class="tok-kw">true</span> },
+  price: { type: <span class="tok-type">Schema</span>.Types.<span class="tok-type">Decimal128</span>, required: <span class="tok-kw">true</span>, min: <span class="tok-num">0</span> },
+}, { timestamps: <span class="tok-kw">true</span> }));
+
+<span class="tok-kw">const</span> item = <span class="tok-kw">await</span> Product.create({ name: <span class="tok-str">'Coca-Cola'</span>, sku: <span class="tok-str">'coke-1'</span>, price: <span class="tok-str">'900.00'</span> });</code></pre>
+
+        <pre data-pane="esm" style="display:none"><code><span class="tok-kw">import</span> kitdb, { <span class="tok-type">KitDB</span>, <span class="tok-type">Schema</span> } <span class="tok-kw">from</span> <span class="tok-str">'kitdb'</span>;
+
+<span class="tok-kw">const</span> db = <span class="tok-kw">await</span> <span class="tok-type">KitDB</span>.connect({
+  database: { provider: <span class="tok-str">'local'</span>, path: <span class="tok-str">'./my-data'</span> },
+  storage: { provider: <span class="tok-str">'local'</span>, path: <span class="tok-str">'./my-data/objects'</span> },
+});
+
+<span class="tok-kw">const</span> Product = db.model(<span class="tok-str">'Product'</span>, <span class="tok-kw">new</span> <span class="tok-type">Schema</span>({
+  name: { type: <span class="tok-type">String</span>, required: <span class="tok-kw">true</span> },
+  price: { type: <span class="tok-type">Number</span>, min: <span class="tok-num">0</span> },
+}, { timestamps: <span class="tok-kw">true</span> }));
+
+<span class="tok-kw">const</span> product = <span class="tok-kw">await</span> Product.create({ name: <span class="tok-str">'Coca-Cola'</span>, price: <span class="tok-num">900</span> });
+console.log(product._id);</code></pre>
+
+        <pre data-pane="cjs" style="display:none"><code><span class="tok-kw">const</span> { <span class="tok-type">KitDB</span>, <span class="tok-type">Schema</span> } = require(<span class="tok-str">'kitdb'</span>);
+
+<span class="tok-kw">async function</span> main() {
+  <span class="tok-kw">const</span> db = <span class="tok-kw">await</span> <span class="tok-type">KitDB</span>.connect({
+    database: { provider: <span class="tok-str">'local'</span>, path: <span class="tok-str">'./my-data'</span> },
+  });
+
+  <span class="tok-kw">const</span> Product = db.model(<span class="tok-str">'Product'</span>, <span class="tok-kw">new</span> <span class="tok-type">Schema</span>({
+    name: { type: <span class="tok-type">String</span>, required: <span class="tok-kw">true</span> },
+    price: { type: <span class="tok-type">Number</span>, min: <span class="tok-num">0</span> },
+  }));
+
+  <span class="tok-kw">const</span> product = <span class="tok-kw">await</span> Product.create({ name: <span class="tok-str">'Coca-Cola'</span>, price: <span class="tok-num">900</span> });
+  console.log(product._id);
+  <span class="tok-kw">await</span> db.close();
+}
+
+main();</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 Architecture Pillars -->
+  <section id="architecture" class="section">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-eyebrow">Architecture</div>
+        <h2>Four independent, interoperable pillars</h2>
+        <p>Designed for local-first POS, desktop, edge, and Node.js backend workloads that must stay fast offline and synchronize reliably when online.</p>
+      </div>
+
+      <div class="pillars-grid">
+        <a href="./docs.html#storage-engine" class="pillar-card">
+          <div class="pillar-tag">Pillar 01</div>
+          <h3>Native C++ LSM Engine</h3>
+          <p>Rebranded C++ LevelDB core compiled to Node-API with non-blocking async workers, snapshots, durability policies, WAL crash recovery, and checksum integrity.</p>
+          <span class="pillar-link">Explore Engine &rarr;</span>
+        </a>
+
+        <a href="./docs.html#schemas" class="pillar-card">
+          <div class="pillar-tag">Pillar 02</div>
+          <h3>Zod-Backed Mongoose ODM</h3>
+          <p>Familiar Mongoose schemas compiled to real <code>z.ZodObject</code> validators, compound indexes, virtuals, hooks, cursors, <code>Decimal128</code>, and migrations.</p>
+          <span class="pillar-link">Explore ODM &rarr;</span>
+        </a>
+
+        <a href="./docs.html#transactions" class="pillar-card">
+          <div class="pillar-tag">Pillar 03</div>
+          <h3>ACID Transaction Manager</h3>
+          <p>Snapshot isolation, atomic multi-collection commits, automatic rollback, optimistic conflict retry, pessimistic locking, timeouts, and idempotency keys.</p>
+          <span class="pillar-link">Explore Transactions &rarr;</span>
+        </a>
+
+        <a href="./docs.html#object-storage" class="pillar-card">
+          <div class="pillar-tag">Pillar 04</div>
+          <h3>Object Storage, Backups &amp; Sync</h3>
+          <p>Independent binary buckets with WebP/EXIF processing &amp; video range streaming, encrypted full/incremental backups, and MongoDB/PostgreSQL/FS sync.</p>
+          <span class="pillar-link">Explore Storage &amp; Sync &rarr;</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Deep Feature Cards -->
+  <section id="features" class="section">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-eyebrow">Capabilities</div>
+        <h2>Everything you need in one cohesive package</h2>
+        <p>Jump straight into any subsystem guide in the full KitDB documentation.</p>
+      </div>
+
+      <div class="features-grid">
+        <a href="./docs.html#connection" class="feat-card">
+          <div class="feat-icon">01</div>
+          <h3>Multi-Provider Connection API</h3>
+          <p>Switch seamlessly between <code>local</code>, <code>mongodb</code>, and <code>postgresql</code> providers through <code>KitDB.connect({ database, storage })</code> with built-in config validation.</p>
+        </a>
+
+        <a href="./docs.html#schemas" class="feat-card">
+          <div class="feat-icon">02</div>
+          <h3>Zod Under the Hood</h3>
+          <p>Every Mongoose rule compiles to Zod (<code>schema.toZod()</code>). Mix raw Zod fields, custom refinements, strict modes, and schema-level <code>encrypt: true</code>.</p>
+        </a>
+
+        <a href="./docs.html#types-utils" class="feat-card">
+          <div class="feat-icon">03</div>
+          <h3>Exact Decimal128 &amp; ObjectId</h3>
+          <p>Zero floating-point drift for financial ledgers with base-10 <code>Decimal128</code>, lossless <code>BigInt</code>/<code>Date</code>/<code>Buffer</code> serialization, and sortable 24-hex <code>ObjectId</code>s.</p>
+        </a>
+
+        <a href="./docs.html#object-storage" class="feat-card">
+          <div class="feat-icon">04</div>
+          <h3>Local-First Object Storage</h3>
+          <p>Store images, MP4/MOV/WebM videos, and PDFs in encrypted buckets with EXIF stripping, byte-range streaming, GCS/S3/FS backups, and DB reference checks.</p>
+        </a>
+
+        <a href="./docs.html#backups-recovery" class="feat-card">
+          <div class="feat-icon">05</div>
+          <h3>Managed Backups &amp; 3-Stage Recovery</h3>
+          <p>Auto-named <code>&lt;db&gt;_backup/</code> snapshots with SHA-256 verification and non-destructive recovery (WAL &rarr; Repair &rarr; Verified Restore preserving damaged logs).</p>
+        </a>
+
+        <a href="./docs.html#security" class="feat-card">
+          <div class="feat-icon">06</div>
+          <h3>Envelope Encryption &amp; Audit Chain</h3>
+          <p><code>LocalAuthVault</code> with recovery keys, HKDF purpose-separated keys, strict HS256 JWT, salted password hashing, RBAC, and tamper-evident SHA-256 audit logs.</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Examples Showcase -->
+  <section id="examples" class="section">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-eyebrow">Code Examples</div>
+        <h2>Expressive APIs across every workflow</h2>
+        <p>Inspect real patterns for transactions, object storage, backups, and external synchronization.</p>
+      </div>
+
+      <div class="showcase-wrap">
+        <div class="code-window" data-tabs-container="showcase">
+          <div class="code-win-bar">
+            <div class="win-dots"><i></i><i></i><i></i></div>
+            <div class="tab-group">
+              <button class="tab-btn active" data-tab="tx">ACID POS Transaction</button>
+              <button class="tab-btn" data-tab="obj">Object Storage &amp; Video</button>
+              <button class="tab-btn" data-tab="bkp">Encrypted Backup &amp; Restore</button>
+              <button class="tab-btn" data-tab="sync">MongoDB &amp; PostgreSQL Sync</button>
+            </div>
+            <button class="install-copy" data-copy-window="showcase">Copy</button>
+          </div>
+
+          <pre data-pane="tx"><code><span class="tok-com">// Atomic multi-collection POS checkout with idempotency key</span>
+<span class="tok-kw">const</span> receipt = <span class="tok-kw">await</span> db.withTransaction(
+  <span class="tok-kw">async</span> (session) => {
+    <span class="tok-kw">const</span> product = <span class="tok-kw">await</span> Product.findOne({ sku: <span class="tok-str">'MILK-1L'</span> }, undefined, { session });
+    <span class="tok-kw">if</span> (!product || product.stock &lt; <span class="tok-num">3</span>) <span class="tok-kw">throw new</span> Error(<span class="tok-str">'Out of stock'</span>);
+
+    <span class="tok-kw">await</span> Product.updateOne({ _id: product._id }, { $inc: { stock: -<span class="tok-num">3</span> } }, { session });
+
+    <span class="tok-kw">const</span> total = product.price.mul(<span class="tok-num">3</span>); <span class="tok-com">// Exact Decimal128 math</span>
+    <span class="tok-kw">const</span> sale = <span class="tok-kw">await</span> Sale.create({ receiptNo: <span class="tok-str">'RCP-1001'</span>, qty: <span class="tok-num">3</span>, total }, { session });
+    <span class="tok-kw">return</span> { saleId: sale._id, total: total.toString() };
+  },
+  { idempotencyKey: <span class="tok-str">'checkout-1001'</span>, lockMode: <span class="tok-str">'optimistic'</span>, sync: <span class="tok-kw">true</span> }
+);</code></pre>
+
+          <pre data-pane="obj" style="display:none"><code><span class="tok-com">// Upload product image (EXIF stripped + encrypted with dedicated objectKey)</span>
+<span class="tok-kw">const</span> productsBucket = db.storage.bucket(<span class="tok-str">'products'</span>);
+<span class="tok-kw">const</span> img = <span class="tok-kw">await</span> productsBucket.upload(<span class="tok-str">'./coca-cola.jpg'</span>);
+
+<span class="tok-kw">await</span> Product.create({
+  name: <span class="tok-str">'Coca-Cola'</span>,
+  price: <span class="tok-str">'900.00'</span>,
+  image: productsBucket.ref(img.objectId),
+});
+
+<span class="tok-com">// Byte-range streaming for MP4/MOV/WebM videos (stored in original format)</span>
+<span class="tok-kw">const</span> { stream, start, end, metadata } = db.storage
+  .bucket(<span class="tok-str">'promos'</span>)
+  .createReadStream(videoId, { start: <span class="tok-num">0</span>, end: <span class="tok-num">65535</span> });
+
+<span class="tok-com">// Coordinate DB references with independent GCS/S3/FS object backups</span>
+<span class="tok-kw">await</span> db.storage.runObjectBackup();
+<span class="tok-kw">const</span> refs = <span class="tok-kw">await</span> db.verifyObjectReferences();</code></pre>
+
+          <pre data-pane="bkp" style="display:none"><code><span class="tok-com">// Consistent snapshot full + incremental encrypted backups</span>
+<span class="tok-kw">const</span> full = <span class="tok-kw">await</span> db.backups.createBackup({
+  destination: <span class="tok-str">'E:/pos-backups'</span>,
+  type: <span class="tok-str">'full'</span>,
+  compress: <span class="tok-str">'gzip'</span>,
+  encryption: { key: process.env.BACKUP_KEY!, keyId: <span class="tok-str">'bkp-v1'</span> },
+});
+
+<span class="tok-kw">const</span> inc = <span class="tok-kw">await</span> db.backups.createBackup({
+  destination: <span class="tok-str">'E:/pos-backups'</span>,
+  type: <span class="tok-str">'incremental'</span>,
+  compress: <span class="tok-str">'brotli'</span>,
+  encryption: { key: process.env.BACKUP_KEY!, keyId: <span class="tok-str">'bkp-v1'</span> },
+});
+
+<span class="tok-com">// Non-destructive 3-stage crash recovery (WAL -> Repair -> Verified Restore)</span>
+<span class="tok-kw">const</span> recovery = <span class="tok-kw">await</span> db.recovery.recover({ allowSnapshotRestore: <span class="tok-kw">false</span> });</code></pre>
+
+          <pre data-pane="sync" style="display:none"><code><span class="tok-kw">import</span> { <span class="tok-type">MongoSyncAdapter</span>, <span class="tok-type">PostgresSyncAdapter</span> } <span class="tok-kw">from</span> <span class="tok-str">'kitdb'</span>;
+
+db.sync.registerAdapter(<span class="tok-kw">new</span> <span class="tok-type">MongoSyncAdapter</span>({
+  id: <span class="tok-str">'hq-mongo'</span>,
+  url: process.env.MONGODB_URI!,
+  collectionMap: { sales: <span class="tok-str">'pos_sales'</span> },
+  requireTls: <span class="tok-kw">true</span>,
+}));
+
+db.sync.registerAdapter(<span class="tok-kw">new</span> <span class="tok-type">PostgresSyncAdapter</span>({
+  id: <span class="tok-str">'hq-postgres'</span>,
+  url: process.env.POSTGRES_URI!,
+  relationalColumns: {
+    sales: [{ column: <span class="tok-str">'receipt_no'</span>, path: <span class="tok-str">'receiptNo'</span>, sqlType: <span class="tok-str">'TEXT'</span> }],
+  },
+  requireTls: <span class="tok-kw">true</span>,
+}));
+
+<span class="tok-kw">await</span> db.sync.syncBidirectional(<span class="tok-str">'hq-mongo'</span>, { conflictPolicy: <span class="tok-str">'latest-timestamp'</span> });</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bottom CTA -->
+  <section class="section">
+    <div class="container">
+      <div class="cta-banner">
+        <div class="cta-copy">
+          <h2>Ready to build with KitDB?</h2>
+          <p>Explore the complete interactive reference covering every method, schema rule, transaction option, backup provider, and security helper.</p>
+        </div>
+        <div class="cta-buttons">
+          <a href="./docs.html#overview" class="btn btn-primary">Open Full Documentation &rarr;</a>
+          <a href="./docs.html#errors-exports" class="btn btn-secondary">Browse All Exports</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="./index.html" class="brand" style="margin-bottom:10px;">
+            <span class="brand-icon"><img src="./assets/kitdb-icon.png" alt="KitDB" /></span>
+            <span><span class="brand-kit">kit</span><span class="brand-db">db</span></span>
+          </a>
+          <p style="max-width:290px;font-size:13.5px;color:var(--text-muted);margin:8px 0 0;">
+            Embedded C++ LSM-tree document database, Zod-powered Mongoose ODM, and independent object storage for Node.js.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Guides</h4>
+          <a href="./docs.html#overview">Overview &amp; Quick Start</a>
+          <a href="./docs.html#connection">Connection &amp; Providers</a>
+          <a href="./docs.html#schemas">Schemas &amp; Zod Rules</a>
+          <a href="./docs.html#models-crud">Models &amp; CRUD</a>
+          <a href="./docs.html#queries-operators">Queries &amp; Cursors</a>
+        </div>
+
+        <div class="footer-col">
+          <h4>Production</h4>
+          <a href="./docs.html#transactions">ACID Transactions</a>
+          <a href="./docs.html#migrations">Schema Migrations</a>
+          <a href="./docs.html#object-storage">Object Storage &amp; Media</a>
+          <a href="./docs.html#backups-recovery">Backups &amp; Recovery</a>
+          <a href="./docs.html#sync">External Database Sync</a>
+        </div>
+
+        <div class="footer-col">
+          <h4>Reference</h4>
+          <a href="./docs.html#storage-engine">Storage Engine &amp; KV</a>
+          <a href="./docs.html#security">Security &amp; Auth Vault</a>
+          <a href="./docs.html#workers-monitoring">Workers &amp; Benchmarks</a>
+          <a href="./docs.html#errors-exports">Errors &amp; Full Exports</a>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>KitDB v2.0 &mdash; BSD-3-Clause License</span>
+        <span>Compatible with JavaScript (CommonJS &amp; ESM) and TypeScript</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const themeToggle = document.getElementById('themeToggle');
+      const iconSun = document.getElementById('iconSun');
+      const iconMoon = document.getElementById('iconMoon');
+
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        localStorage.setItem('kitdb-docs-theme', theme);
+        iconSun.style.display = theme === 'dark' ? 'block' : 'none';
+        iconMoon.style.display = theme === 'light' ? 'block' : 'none';
+      }
+      applyTheme(localStorage.getItem('kitdb-docs-theme') || 'dark');
+      themeToggle.addEventListener('click', () => {
+        const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+      });
+
+      document.querySelectorAll('[data-tabs-container]').forEach((box) => {
+        const btns = box.querySelectorAll('.tab-btn');
+        const panes = box.querySelectorAll('pre[data-pane]');
+        btns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = btn.getAttribute('data-tab');
+            btns.forEach((b) => b.classList.toggle('active', b === btn));
+            panes.forEach((p) => {
+              p.style.display = p.getAttribute('data-pane') === target ? 'block' : 'none';
+            });
+          });
+        });
+      });
+
+      document.querySelectorAll('[data-copy]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          navigator.clipboard?.writeText(btn.getAttribute('data-copy')).then(() => {
+            const orig = btn.textContent;
+            btn.textContent = 'Copied!';
+            setTimeout(() => (btn.textContent = orig), 1400);
+          });
+        });
+      });
+
+      document.querySelectorAll('[data-copy-window]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const box = document.querySelector(`[data-tabs-container="${btn.getAttribute('data-copy-window')}"]`);
+          const visible = Array.from(box.querySelectorAll('pre')).find((p) => p.style.display !== 'none');
+          if (!visible) return;
+          navigator.clipboard?.writeText(visible.textContent).then(() => {
+            btn.textContent = 'Copied!';
+            setTimeout(() => (btn.textContent = 'Copy'), 1400);
+          });
+        });
+      });
+    })();
+  </script>
 </body>
 </html>

@@ -48,6 +48,15 @@ window.KITDB_DOCS = {
           id: 'install',
           heading: 'Installation',
           html: `
+            <div class="hero-brand-card">
+              <div class="hero-logo-box">
+                <img src="./assets/kitdb-icon.png" alt="KitDB Official Logo" />
+              </div>
+              <div class="hero-tagline">
+                <strong>KitDB &mdash; Local-First Document Database &amp; Object Storage</strong>
+                <span>Native C++ LSM-tree storage engine, Zod-backed Mongoose ODM, ACID transactions, encrypted backups, object storage, and MongoDB/PostgreSQL sync.</span>
+              </div>
+            </div>
             <p>Install KitDB directly with npm. All integrations (<code>zod</code>, <code>mongodb</code>, <code>pg</code>, <code>@google-cloud/storage</code>, <code>@aws-sdk/client-s3</code>, and <code>sharp</code>) are included as direct dependencies.</p>
           `,
           code: {

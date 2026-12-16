@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="./docs/assets/kitdb-icon.png" alt="KitDB Logo" width="180" />
+</p>
+
 # KitDB
 
 **KitDB** is a local-first embedded document database + independent object storage platform for Node.js, built on a rebranded C++ LSM-tree engine (evolved from LevelDB) with a **Mongoose-like ODM powered by Zod under the hood**, **ACID transactions**, **envelope encryption**, **managed database backups**, **object storage & media processing**, and **external sync** — fully compatible with **JavaScript (CommonJS & ESM)** and **TypeScript**.

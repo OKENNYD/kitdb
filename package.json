@@ -1,6 +1,6 @@
 {
-  "name": "kitdb",
-  "version": "2.0.0",
+  "name": "@okennyd/kitdb",
+  "version": "1.0.1",
   "description": "KitDB — Production-grade embedded LSM-tree document database (rebranded LevelDB) with Mongoose-like Zod ODM, ACID transactions, encrypted backups, and Filesystem/MongoDB/PostgreSQL sync. Compatible with JS (CJS/ESM) & TS.",
   "main": "./dist/cjs/index.cjs",
   "module": "./dist/esm/index.mjs",
@@ -53,21 +53,24 @@
   ],
   "license": "BSD-3-Clause",
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.750.0",
-    "@google-cloud/storage": "^7.15.0",
-    "mongodb": "^6.13.0",
-    "pg": "^8.13.3",
-    "sharp": "^0.33.5",
-    "zod": "^3.24.2"
+    "@aws-sdk/client-s3": "^3.1191.0",
+    "@google-cloud/storage": "^9.1.0",
+    "mongodb": "^7.10.1",
+    "pg": "^8.23.1",
+    "sharp": "^0.35.6",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/node": "^22.10.0",
-    "node-api-headers": "^1.4.0",
-    "tsup": "^8.3.6",
-    "typescript": "^5.7.3",
-    "vitest": "^3.0.5"
+    "@types/node": "^26.6.12",
+    "node-api-headers": "^1.9.0",
+    "tsup": "^9.0.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=18.0.0"
+  },
+  "overrides": {
+    "es-define-property": "npm:@socketregistry/es-define-property@1.0.7"
   }
 }
