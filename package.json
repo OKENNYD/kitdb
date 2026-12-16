@@ -1,6 +1,6 @@
 {
   "name": "@okennyd/kitdb",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "KitDB — Production-grade embedded LSM-tree document database (rebranded LevelDB) with Mongoose-like Zod ODM, ACID transactions, encrypted backups, and Filesystem/MongoDB/PostgreSQL sync. Compatible with JS (CJS/ESM) & TS.",
   "main": "./dist/cjs/index.cjs",
   "module": "./dist/esm/index.mjs",
