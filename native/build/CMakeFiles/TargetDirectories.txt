@@ -1,0 +1,7 @@
+C:/Users/hp/Desktop/kitdb/native/build/CMakeFiles/kitdb_native.dir
+C:/Users/hp/Desktop/kitdb/native/build/CMakeFiles/edit_cache.dir
+C:/Users/hp/Desktop/kitdb/native/build/CMakeFiles/rebuild_cache.dir
+C:/Users/hp/Desktop/kitdb/native/build/kitdb_core/CMakeFiles/kitdb.dir
+C:/Users/hp/Desktop/kitdb/native/build/kitdb_core/CMakeFiles/kitdbutil.dir
+C:/Users/hp/Desktop/kitdb/native/build/kitdb_core/CMakeFiles/edit_cache.dir
+C:/Users/hp/Desktop/kitdb/native/build/kitdb_core/CMakeFiles/rebuild_cache.dir

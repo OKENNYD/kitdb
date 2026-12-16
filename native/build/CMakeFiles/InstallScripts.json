@@ -1,0 +1,8 @@
+{
+	"InstallScripts" : 
+	[
+		"C:/Users/hp/Desktop/kitdb/native/build/cmake_install.cmake",
+		"C:/Users/hp/Desktop/kitdb/native/build/kitdb_core/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

@@ -1,0 +1,73 @@
+{
+  "name": "kitdb",
+  "version": "2.0.0",
+  "description": "KitDB — Production-grade embedded LSM-tree document database (rebranded LevelDB) with Mongoose-like Zod ODM, ACID transactions, encrypted backups, and Filesystem/MongoDB/PostgreSQL sync. Compatible with JS (CJS/ESM) & TS.",
+  "main": "./dist/cjs/index.cjs",
+  "module": "./dist/esm/index.mjs",
+  "types": "./dist/cjs/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/esm/index.d.mts",
+        "default": "./dist/esm/index.mjs"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.ts",
+        "default": "./dist/cjs/index.cjs"
+      }
+    }
+  },
+  "files": [
+    "dist",
+    "docs",
+    "native/build/Release/kitdb_native.node",
+    "native/addon",
+    "native/kitdb",
+    "binding.gyp",
+    "README.md"
+  ],
+  "scripts": {
+    "build:native": "node scripts/build-native.mjs",
+    "build:ts": "tsup",
+    "build": "npm run build:native && npm run build:ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "docs": "node scripts/serve-docs.mjs"
+  },
+  "keywords": [
+    "kitdb",
+    "leveldb",
+    "database",
+    "odm",
+    "mongoose",
+    "postgres",
+    "sync",
+    "backup",
+    "recover",
+    "zod",
+    "schema",
+    "embedded-db",
+    "typescript",
+    "javascript"
+  ],
+  "license": "BSD-3-Clause",
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.750.0",
+    "@google-cloud/storage": "^7.15.0",
+    "mongodb": "^6.13.0",
+    "pg": "^8.13.3",
+    "sharp": "^0.33.5",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "node-api-headers": "^1.4.0",
+    "tsup": "^8.3.6",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.5"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
